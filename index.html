@@ -113,7 +113,7 @@ html[dir=rtl] .lbl.neighbourhood>span{font-style:normal}
 .pi svg{width:14px;height:14px;fill:#fff}
 .pop .cat{display:inline-flex;gap:5px;align-items:center;font-size:12px;color:var(--mute);margin-top:2px}.pop .cat .pi{width:16px;height:16px;border-radius:4px;border:0;box-shadow:none}.pop .cat .pi svg{width:11px;height:11px}
 .dlg{position:absolute;z-index:900;left:50%;top:56px;transform:translateX(-50%);width:min(92%,400px);background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:14px 16px;font-size:14px;line-height:1.45;display:none}
-.dlg p{margin:0 0 8px}.dlg .how{font-size:13px;color:var(--mute)}.dlg .row{margin-top:10px;flex-wrap:wrap}
+.dlg p{margin:0 0 8px}.dlg ol.steps{margin:0 0 8px;padding-inline-start:20px}.dlg ol.steps li{margin:4px 0}.dlg{max-height:calc(100dvh - 120px);overflow:auto}.dlg .how{font-size:13px;color:var(--mute)}.dlg .row{margin-top:10px;flex-wrap:wrap}
 .arrow{color:var(--ink);font-size:14px;line-height:14px;text-align:center;pointer-events:none}
 .pin{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .toolbar{position:absolute;top:12px;right:12px;direction:ltr;z-index:500;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -218,7 +218,11 @@ en:{title:'Amman Bus &amp; BRT network',sub:`${nAll-nBus} BRT lines · ${nBus} A
  ways:n=>`${n} way${n>1?'s':''} to go`,walkTo:(m,t)=>`Walk ${m} m to <b>${t}</b>`,changeWalk:(m,t)=>`Change: walk ${m} m to <b>${t}</b>`,
  ride:(b,t,mn,k,ns)=>`Ride ${b} towards <b>${t}</b> · ≈${mn} min, ${k}${ns?`, ${ns} mapped stop${ns>1?'s':''}`:''}`,getOff:t=>`Get off at <b>${t}</b>`,
  walkDest:m=>`Walk ${m} m to your destination`,oneChange:'1 change',direct:'direct',install:'Install app',iosHow:'In Safari, tap the Share button (the square with an arrow), then choose <b>Add to Home Screen</b>. The map then opens like an app, full screen, and works offline.',andHow:'Open your browser menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>.',locate:'Show my location',circleK:'Circle / roundabout',places:'Places',here:'You are here',hereNear:t=>`near ${t}`,startHereMe:'Start trip from here',locErr:'Couldn\'t get your location.',locFramed:'Your location is blocked here because this map is open inside Claude\'s page viewer, which never allows location (it doesn\'t even ask). Tap the map where you are instead, or open the map on its own web address to use GPS.',
- locDenied:'Location is turned off for this page.',locHow:'<b>iPhone (Safari):</b> tap <b>aA</b> in the address bar → Website Settings → Location → Allow. Also check Settings → Privacy &amp; Security → Location Services → Safari Websites.<br><b>Android (Chrome):</b> tap the icon left of the address → Permissions → Location → Allow.<br>Then reload the page and press the button again.',
+ locDenied:'This map isn\'t allowed to use your location yet.',turnOn:'Turn on location',ifNothing:'Nothing popped up? Your phone is blocking it. Turn it on like this, then come back and tap Turn on location:',
+ howIOS:['Open <b>Settings</b> → <b>Privacy &amp; Security</b> → <b>Location Services</b>, and make sure it is <b>on</b>.','On that same screen, scroll down to <b>Safari Websites</b> → choose <b>While Using the App</b>, and turn on <b>Precise Location</b>.','Go back to <b>Settings</b> → <b>Apps</b> → <b>Safari</b>, scroll to the bottom (Settings for Websites) → <b>Location</b> → choose <b>Ask</b> or <b>Allow</b>.'],
+ howIOSapp:'Still blocked when you open the map from its Home Screen icon? That\'s a known iPhone issue. Open the map\'s address in Safari instead, tap ◎ and choose Allow. Then delete the Home Screen icon and add it again from Safari.',
+ howAnd:['Swipe down from the top of the screen and make sure <b>Location</b> is on.','In Chrome, tap the icon to the left of the web address → <b>Permissions</b> → <b>Location</b> → <b>Allow</b>.','Installed app: long-press its icon → <b>App info</b> → <b>Permissions</b> → <b>Location</b> → <b>Allow</b>.'],
+ howDesk:['Click the icon at the left of the address bar → <b>Location</b> → <b>Allow</b>, then reload the page.'],
  locNoFix:'Your phone couldn\'t find a GPS position right now.',tapMe:'Tap my spot on the map',close:'Close',hintMe:'Tap the map where you are',locOut:'You seem to be outside the area this map covers.',myLoc:'My location',sheet:'Drag to resize the panel'},
 ar:{title:'شبكة الباص السريع وباص عمّان',sub:`${nAll-nBus} خطوط باص سريع · ${nBus} خطاً لباص عمّان · المواقف على الخريطة · مخطط رحلات`,tPlan:'خطّط رحلتك',tLines:'الخطوط',tStops:'المواقف',
  from:'من',to:'إلى',ph:'موقف أو منطقة، أو اختر من الخريطة',mapBtn:'الخريطة',pickFromT:'اختر نقطة البداية من الخريطة',pickToT:'اختر وجهتك من الخريطة',swap:'⇅ تبديل',clear:'مسح',
@@ -239,7 +243,11 @@ ar:{title:'شبكة الباص السريع وباص عمّان',sub:`${nAll-nBu
  ways:n=>n===1?'خيار واحد للوصول':n===2?'خياران للوصول':`${n} خيارات للوصول`,walkTo:(m,t)=>`امشِ ${m} م إلى <b>${t}</b>`,changeWalk:(m,t)=>`تبديل: امشِ ${m} م إلى <b>${t}</b>`,
  ride:(b,t,mn,k,ns)=>`اركب ${b} باتجاه <b>${t}</b> · ≈${mn} دقيقة، ${k}${ns?`، ${ns} مواقف على الطريق`:''}`,getOff:t=>`انزل عند <b>${t}</b>`,
  walkDest:m=>`امشِ ${m} م إلى وجهتك`,oneChange:'تبديل واحد',direct:'مباشر',install:'ثبّت التطبيق',iosHow:'في Safari اضغط زر المشاركة (المربع مع السهم)، ثم اختر <b>إضافة إلى الشاشة الرئيسية</b>. ستفتح الخريطة بعدها كتطبيق بملء الشاشة وتعمل بدون إنترنت.',andHow:'افتح قائمة المتصفح (⋮) واختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.',locate:'اعرض موقعي',circleK:'دوار / ميدان',places:'معالم',here:'أنت هنا',hereNear:t=>`قرب ${t}`,startHereMe:'ابدأ الرحلة من هنا',locErr:'تعذّر تحديد موقعك.',locFramed:'الموقع محجوب هنا لأن الخريطة مفتوحة داخل عارض صفحات Claude، وهو لا يسمح بالموقع أبداً (ولا يطلب الإذن حتى). المس الخريطة في المكان الذي أنت فيه بدلاً من ذلك، أو افتح الخريطة على رابطها الخاص لاستخدام GPS.',
- locDenied:'خدمة الموقع مغلقة لهذه الصفحة.',locHow:'<b>آيفون (Safari):</b> اضغط <b>aA</b> في شريط العنوان ← إعدادات موقع الويب ← الموقع ← سماح. وتأكد أيضاً من الإعدادات ← الخصوصية والأمن ← خدمات الموقع ← مواقع Safari.<br><b>أندرويد (Chrome):</b> اضغط الأيقونة بجانب العنوان ← الأذونات ← الموقع ← سماح.<br>ثم أعد تحميل الصفحة واضغط الزر مرة أخرى.',
+ locDenied:'لم يُسمح لهذه الخريطة باستخدام موقعك بعد.',turnOn:'شغّل الموقع',ifNothing:'لم يظهر أي طلب؟ هاتفك يمنعه. شغّله بهذه الطريقة ثم ارجع واضغط «شغّل الموقع»:',
+ howIOS:['افتح <b>الإعدادات</b> ← <b>الخصوصية والأمن</b> ← <b>خدمات الموقع</b> وتأكد أنها <b>مفعّلة</b>.','في نفس الصفحة انزل إلى <b>مواقع Safari</b> ← اختر <b>أثناء استخدام التطبيق</b>، وفعّل <b>الموقع الدقيق</b>.','ارجع إلى <b>الإعدادات</b> ← <b>التطبيقات</b> ← <b>Safari</b>، انزل لآخر الصفحة (إعدادات مواقع الويب) ← <b>الموقع</b> ← اختر <b>اسأل</b> أو <b>سماح</b>.'],
+ howIOSapp:'ما زال محجوباً عند فتح الخريطة من أيقونة الشاشة الرئيسية؟ هذه مشكلة معروفة في آيفون. افتح رابط الخريطة في Safari، واضغط ◎ واختر «سماح»، ثم احذف الأيقونة وأضفها مرة أخرى من Safari.',
+ howAnd:['اسحب من أعلى الشاشة وتأكد أن <b>الموقع</b> مفعّل.','في Chrome اضغط الأيقونة بجانب عنوان الموقع ← <b>الأذونات</b> ← <b>الموقع</b> ← <b>سماح</b>.','إذا كان التطبيق مثبّتاً: اضغط مطولاً على أيقونته ← <b>معلومات التطبيق</b> ← <b>الأذونات</b> ← <b>الموقع</b> ← <b>سماح</b>.'],
+ howDesk:['اضغط الأيقونة يسار شريط العنوان ← <b>الموقع</b> ← <b>سماح</b> ثم أعد تحميل الصفحة.'],
  locNoFix:'لم يتمكن هاتفك من تحديد موقعك عبر GPS الآن.',tapMe:'حدّد مكاني على الخريطة',close:'إغلاق',hintMe:'المس الخريطة في المكان الذي أنت فيه',locOut:'يبدو أنك خارج المنطقة التي تغطيها هذه الخريطة.',myLoc:'موقعي',sheet:'اسحب لتغيير حجم اللوحة'}};
 const T=TX[LANG];
 document.title=AR?'خريطة باصات عمّان':'Amman Bus Map';
@@ -410,13 +418,17 @@ function showMe(ll,acc){
   el.innerHTML=`<b>${T.here}</b><div style="color:var(--mute);font-size:13px">${esc(T.hereNear(placeNear(ll)))}</div><button class="btn" style="margin-top:8px">${T.startHereMe}</button>`;
   el.querySelector('button').onclick=()=>{setPoint('from',ll,T.myLoc);map.closePopup();tab('plan');sheet('half')};
   meM.bindPopup(el);center(ll,16);meM.openPopup()}
-function locDialog(msg,how){const d=$('#dlg');
-  d.innerHTML=`<p><b>${msg}</b></p>${how?`<p class="how">${how}</p>`:''}<div class="row"><button class="btn primary" data-k="tap">${T.tapMe}</button><button class="btn" data-k="x">${T.close}</button></div>`;
-  d.style.display='block';d.querySelector('[data-k=tap]').focus();
-  d.onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;d.style.display='none';if(k==='tap')pick('me')}}
+const ANDROID=/android/i.test(navigator.userAgent),IOS=!ANDROID&&(/iphone|ipad|ipod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1));
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function locDialog(msg,how,retry){const d=$('#dlg');
+  d.innerHTML=`<p><b>${msg}</b></p>${how||''}<div class="row">${retry?`<button class="btn primary" data-k="on">${T.turnOn}</button>`:''}<button class="btn${retry?'':' primary'}" data-k="tap">${T.tapMe}</button><button class="btn" data-k="x">${T.close}</button></div>`;
+  d.style.display='block';d.querySelector('.btn').focus();
+  d.onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;d.style.display='none';if(k==='tap')pick('me');if(k==='on')locate()}}
+function deniedHelp(){const steps=IOS?T.howIOS:ANDROID?T.howAnd:T.howDesk;
+  return `<p class="how">${T.ifNothing}</p><ol class="how steps">${steps.map(x=>`<li>${x}</li>`).join('')}</ol>${IOS&&STANDALONE?`<p class="how">${T.howIOSapp}</p>`:''}`}
 // ---------- install as an app (only works on the map's own web address) ----------
 {const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let dp=null;const ib=$('#install');ib.textContent=T.install;
- const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const ios=IOS;
  if(!framed&&!standalone&&ios)ib.hidden=false;
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(!framed)ib.hidden=false});
  ib.onclick=async()=>{if(dp){dp.prompt();await dp.userChoice.catch(()=>{});dp=null;ib.hidden=true;return}
@@ -431,8 +443,8 @@ function locate(){const b=document.querySelector('.locbtn');
  err=>{b.classList.remove('busy');
   // an instant refusal inside a frame means the frame forbids location: no prompt is possible there
   if(err.code===1&&framed)locDialog(T.locFramed,'');
-  else if(err.code===1)locDialog(T.locDenied,T.locHow);
-  else locDialog(T.locNoFix,'')},{enableHighAccuracy:true,timeout:12000,maximumAge:30000})}
+  else if(err.code===1)locDialog(T.locDenied,deniedHelp(),true);
+  else locDialog(T.locNoFix,'',true)},{enableHighAccuracy:true,timeout:12000,maximumAge:30000})}
 
 // ---------- tabs ----------
 function tab(p){if(shState==='peek')sheet('half');document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));
