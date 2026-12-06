@@ -1,0 +1,17 @@
+{
+  "name": "Amman Bus & BRT Map",
+  "short_name": "Amman Bus",
+  "description": "Amman BRT and Amman Bus lines, stops, circles and landmarks, with a trip planner. English and Arabic.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#16181c",
+  "theme_color": "#16181c",
+  "lang": "en",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

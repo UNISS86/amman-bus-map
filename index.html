@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amman Bus Map</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16181c">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Amman Bus">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* VOICE: calm wayfinding — a station information board, not a brochure.
+   IDEA: the transit-authority network map you'd find at a BRT platform.
+   PICTURE: the full network drawn large, every line in its own colour, stops pinned.
+   COLOUR and TYPE: limestone white ground, ink, BRT lines bold; IBM Plex Sans + Plex Arabic.
+   LAYOUT: map fills the screen; a side panel (Plan trip / Lines / Stops); stacks on phones. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6f4ef,#12151a);--panel:light-dark(#ffffff,#1a1e25);--ink:light-dark(#16181c,#eceae5);
+ --mute:light-dark(#5d6168,#9aa0a8);--rule:light-dark(#e3e0d8,#2c313a);--soft:light-dark(#f1efe9,#222730);
+ --road:light-dark(#d9d4c8,#2f353f);--road2:light-dark(#e6e2d8,#262b33);--label:light-dark(#8a857a,#6f7680);
+ --accent:#c8102e;--focus:#1f6feb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif;overflow:hidden}
+.ar{font-family:"IBM Plex Sans Arabic","IBM Plex Sans",sans-serif}
+.app{display:grid;grid-template-columns:400px minmax(0,1fr);height:100vh}
+aside{background:var(--panel);border-inline-end:1px solid var(--rule);display:flex;flex-direction:column;overflow:hidden}
+header{padding:18px 20px 12px}
+h1{font-size:22px;line-height:1.1;margin:0 0 4px;font-weight:700}
+.sub{color:var(--mute);font-size:13px;margin:0}
+.tabs{display:flex;gap:4px;padding:0 16px;border-bottom:1px solid var(--rule)}
+.tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:12px 6px;font:600 14px inherit;font-family:inherit;color:var(--mute);cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+.pane{flex:1;overflow:auto;padding:14px 16px 24px;display:none}
+.pane.on{display:block}
+button,input,select{font-family:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.field{position:relative;margin-bottom:10px}
+.field label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px;font-weight:600}
+.row{display:flex;gap:6px}
+input[type=search]{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.btn{border:1px solid var(--rule);background:var(--soft);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer;min-height:44px;white-space:nowrap}
+.btn.primary{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:600}
+.btn.on{outline:2px solid var(--accent)}
+.sug{position:absolute;left:0;right:0;top:100%;z-index:1000;background:var(--panel);border:1px solid var(--rule);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:280px;overflow:auto;display:none}
+.sug button{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--rule);padding:9px 12px;color:var(--ink);cursor:pointer;font-size:14px}
+.sug button:hover,.sug button:focus{background:var(--soft)}
+.sug small{color:var(--mute);display:block;font-size:12px}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:24px;padding:0 6px;border-radius:5px;color:#fff;font-weight:700;font-size:13px;flex:none;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+.badge.brt{border-radius:12px}
+.grp{font-size:13px;font-weight:700;margin:16px 0 6px;color:var(--mute)}
+.line{display:flex;gap:10px;align-items:center;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--rule);padding:9px 2px;color:var(--ink);cursor:pointer;min-height:48px}
+.line:hover{background:var(--soft)}
+.line .t{flex:1;font-size:14px;line-height:1.3}
+.line .m{font-size:12px;color:var(--mute);white-space:nowrap}
+.note{font-size:12px;color:var(--mute);background:var(--soft);border-radius:8px;padding:10px 12px;margin:12px 0}
+.detail h2{font-size:18px;margin:6px 0 2px;line-height:1.2;display:flex;gap:10px;align-items:center}
+.dirs{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
+.dirs .btn{flex:1;font-size:13px;white-space:normal;text-align:start}
+.strip{list-style:none;margin:8px 0 0;padding:0;position:relative}
+.strip li{position:relative;padding-block:5px;padding-inline:30px 0;font-size:14px;line-height:1.3}
+.strip li::before{content:"";position:absolute;inset-inline-start:11px;top:0;bottom:0;width:5px;background:var(--c)}
+.strip li:first-child::before{top:50%}.strip li:last-child::before{bottom:50%}
+.strip li.st::after{content:"";position:absolute;inset-inline-start:6px;top:50%;margin-top:-8px;width:15px;height:15px;border-radius:50%;background:var(--panel);border:3px solid var(--c);box-sizing:border-box}
+.strip li.x::after{border-color:var(--ink);width:17px;height:17px;inset-inline-start:5px;margin-top:-9px}
+.strip li.via{color:var(--mute);font-size:12px;font-style:italic}
+.strip li .tm{float:inline-end;color:var(--mute);font-size:12px;white-space:nowrap;margin-inline-start:8px}
+.strip li .bs{display:flex;gap:3px;flex-wrap:wrap;margin-top:3px}
+.strip li .bs .badge{min-width:26px;height:18px;font-size:11px;cursor:pointer;border:0}
+.strip li button.nm{background:none;border:0;color:inherit;padding:0;font:inherit;cursor:pointer;text-align:start}
+.opt{border:1px solid var(--rule);border-radius:10px;padding:12px;margin:10px 0;cursor:pointer;background:var(--panel)}
+.opt.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.opt .hd{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.opt .hd b{margin-inline-start:auto;font-size:18px;white-space:nowrap}
+.legs{list-style:none;padding:0;margin:8px 0 0;font-size:13px}
+.legs li{padding-block:4px;padding-inline:22px 0;position:relative;line-height:1.35}
+.legs li::before{content:"";position:absolute;inset-inline-start:6px;top:9px;width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.legs li.ride::before{background:var(--c);width:10px;height:10px;inset-inline-start:5px;top:8px}
+.mapwrap{position:relative}
+#map{position:absolute;inset:0;background:var(--bg)}
+.leaflet-container{font-family:inherit;background:var(--bg)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--ink)}
+.leaflet-popup-content{margin:12px 14px;font-size:14px}
+.pop .bs{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.pop .bs .badge{cursor:pointer;border:0}
+.lbl{color:var(--label);font-size:11px;font-weight:600;white-space:nowrap;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg);pointer-events:none}
+.lbl>span{position:absolute;left:0;top:0;transform:translate(-50%,-50%) rotate(var(--a,0deg));white-space:nowrap}
+.lbl.hub>span{color:var(--ink);font-size:12.5px;font-weight:700;background:color-mix(in srgb,var(--bg) 75%,transparent);padding:0 3px;border-radius:3px}
+.lbl.gov>span{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600;opacity:.8}
+html[dir=rtl] .lbl.gov>span{letter-spacing:0;font-size:15px}
+.lbl.city>span{font-size:15px;font-weight:700;color:var(--ink);opacity:.75}
+.lbl.town>span,.lbl.suburb>span{font-size:12.5px;font-weight:700;color:var(--ink);opacity:.62}
+.lbl.quarter>span,.lbl.village>span{font-size:11.5px;color:var(--mute)}
+.lbl.neighbourhood>span{font-size:11px;font-weight:500;color:var(--mute);font-style:italic}
+html[dir=rtl] .lbl.neighbourhood>span{font-style:normal}
+.lbl.st>span{font-size:10.5px;font-weight:500;color:var(--label);letter-spacing:.01em}
+.lbl.st.k0>span{font-size:11.5px;font-weight:600}
+.locbtn{width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:var(--panel);color:var(--ink);border:0;cursor:pointer;font-size:18px}
+.locbtn.busy{animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.4}}
+.me{width:18px;height:18px;border-radius:50%;background:#1f6feb;border:3px solid #fff;box-shadow:0 0 0 2px rgba(31,111,235,.35),0 1px 4px rgba(0,0,0,.4)}
+.grab{display:none}
+.lbl.circ>span{direction:ltr;display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--ink);opacity:.85}
+.lbl.circ.num>span{font-size:12.5px;opacity:1}
+.lbl.circ i{flex:none;width:10px;height:10px;border-radius:50%;border:2.5px solid var(--ink);background:var(--bg);box-sizing:border-box}
+.lbl.poi>span{font-size:11px;font-weight:600;color:var(--ink);opacity:.8}
+.pi{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);cursor:pointer}
+.pi svg{width:14px;height:14px;fill:#fff}
+.pop .cat{display:inline-flex;gap:5px;align-items:center;font-size:12px;color:var(--mute);margin-top:2px}.pop .cat .pi{width:16px;height:16px;border-radius:4px;border:0;box-shadow:none}.pop .cat .pi svg{width:11px;height:11px}
+.dlg{position:absolute;z-index:900;left:50%;top:56px;transform:translateX(-50%);width:min(92%,400px);background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:14px 16px;font-size:14px;line-height:1.45;display:none}
+.dlg p{margin:0 0 8px}.dlg .how{font-size:13px;color:var(--mute)}.dlg .row{margin-top:10px;flex-wrap:wrap}
+.arrow{color:var(--ink);font-size:14px;line-height:14px;text-align:center;pointer-events:none}
+.pin{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.toolbar{position:absolute;top:12px;right:12px;direction:ltr;z-index:500;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.toolbar .btn{background:var(--panel);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.hint{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;z-index:500;background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:20px;font-size:14px;display:none;width:max-content;max-width:min(90vw,420px);text-align:center}
+.empty{color:var(--mute);font-size:14px;padding:10px 0}
+header{display:flex;gap:10px;align-items:flex-start}header>div{flex:1}
+.lang{flex:none;min-height:36px;padding:6px 12px;font-weight:600}
+details.bus{margin-top:14px;border:1px solid var(--rule);border-radius:10px}
+details.bus summary{cursor:pointer;padding:12px;font-weight:700;font-size:14px;list-style:none;display:flex;align-items:center;gap:8px;min-height:48px}
+details.bus summary::-webkit-details-marker{display:none}
+details.bus summary::after{content:"▾";margin-inline-start:auto;color:var(--mute)}details.bus[open] summary::after{content:"▴"}
+details.bus summary small{font-weight:400;color:var(--mute)}
+details.bus .in{padding:0 10px 6px}
+html[dir=rtl] .leaflet-popup-content,html[dir=rtl] .leaflet-tooltip{direction:rtl;text-align:right}
+html[dir=rtl] body{font-family:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif}
+.badge{direction:ltr}
+@media(max-width:760px){
+ .app{display:block;height:100dvh}
+ .mapwrap{position:fixed;inset:0}
+ aside{position:fixed;left:0;right:0;bottom:0;z-index:800;height:var(--sh,45dvh);border:0;border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.22);transition:height .25s ease}
+ aside.drag{transition:none}
+ .grab{display:block;touch-action:none;cursor:grab;padding:8px 0 2px;flex:none}
+ .grab::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--rule);margin:0 auto}
+ header{padding:4px 16px 6px;touch-action:none}
+ h1{font-size:18px}.sub{font-size:12px}
+ .pane{overscroll-behavior:contain}
+ .hint{bottom:calc(var(--shpx,45vh) + 14px)}
+ .leaflet-bottom{bottom:var(--shpx,45vh)}
+ .leaflet-control-attribution{font-size:9px;max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .lang{min-height:34px;padding:4px 10px}
+ .toolbar{top:10px;right:10px}.toolbar .btn{min-height:38px;padding:6px 10px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div class="grab" id="grab" role="button" tabindex="0"></div>
+ <header><div><h1 data-t="title"></h1><p class="sub" data-t="sub"></p></div><div class="row" style="flex:none"><button class="btn lang" id="install" hidden></button><button class="btn lang" id="lang"></button></div></header>
+ <div class="tabs" role="tablist">
+  <button role="tab" id="t-plan" aria-selected="true" data-p="plan" data-t="tPlan"></button>
+  <button role="tab" id="t-lines" aria-selected="false" data-p="lines" data-t="tLines"></button>
+  <button role="tab" id="t-stops" aria-selected="false" data-p="stops" data-t="tStops"></button>
+ </div>
+ <section class="pane on" id="p-plan">
+  <div class="field"><label for="from" data-t="from"></label>
+   <div class="row"><input type="search" id="from" autocomplete="off"><button class="btn" id="pickFrom" data-t="mapBtn"></button></div>
+   <div class="sug" id="sug-from"></div></div>
+  <div class="field"><label for="to" data-t="to"></label>
+   <div class="row"><input type="search" id="to" autocomplete="off"><button class="btn" id="pickTo" data-t="mapBtn"></button></div>
+   <div class="sug" id="sug-to"></div></div>
+  <div class="row"><button class="btn" id="swap" data-t="swap"></button><button class="btn" id="clear" data-t="clear"></button></div>
+  <div id="results"><p class="empty" data-t="intro"></p></div>
+  <p class="note" data-t="timeNote"></p>
+ </section>
+ <section class="pane" id="p-lines">
+  <div id="lineDetail"></div>
+  <div id="lineList"></div>
+ </section>
+ <section class="pane" id="p-stops">
+  <div class="field"><label for="stopq" data-t="findStop"></label><input type="search" id="stopq" autocomplete="off"></div>
+  <div id="stopList"></div>
+ </section>
+</aside>
+<div class="mapwrap">
+ <div id="map" role="application" dir="ltr"></div>
+ <div class="toolbar"><button class="btn" id="busToggle"></button><button class="btn" id="showAll"></button></div>
+ <div class="hint" id="hint"></div>
+ <div class="dlg" id="dlg" role="dialog" aria-live="polite"></div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const D=window.AMMAN_DATA, $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ---------- language ----------
+let LANG='en';try{LANG=location.hash==='#ar'?'ar':location.hash==='#en'?'en':(localStorage.getItem('amman-lang')||'en')}catch(e){LANG=location.hash==='#ar'?'ar':'en'}
+const AR=LANG==='ar';
+document.documentElement.lang=LANG;document.documentElement.dir=AR?'rtl':'ltr';
+const nBus=new Set(D.routes.filter(r=>r.num<98).map(r=>r.num)).size,nAll=new Set(D.routes.map(r=>r.num)).size;
+const TX={
+en:{title:'Amman Bus &amp; BRT network',sub:`${nAll-nBus} BRT lines · ${nBus} Amman Bus lines · stops pinned · trip planner`,tPlan:'Plan a trip',tLines:'Lines',tStops:'Stops',
+ from:'From',to:'To',ph:'Stop or area, or pick on map',mapBtn:'Map',pickFromT:'Pick start on the map',pickToT:'Pick destination on the map',swap:'⇅ Swap',clear:'Clear',
+ intro:"Choose a start and a destination — type a stop or neighbourhood, or press <b>Map</b> and tap anywhere. You'll get direct buses first, then trips with one change.",
+ timeNote:'Times are estimates from route length (BRT ≈ 24 km/h in the city, 30 km/h on the Zarqa/Madaba lines, regular bus ≈ 16 km/h, walking ≈ 4.5 km/h, plus a typical wait). The source map publishes no timetable. Stops come from OpenStreetMap; where a stretch has no mapped stop, the planner shows the nearest point on the line.',
+ findStop:'Find a stop',stopPh:'e.g. Sweileh, Dostour, رأس العين',busOn:'Hide Amman Bus lines',busOff:'Show Amman Bus lines',reset:'Whole network',
+ lang:'عربي',mapLabel:'Network map',attr:'Lines: Amman Vision 2026 map · Stops, roads: © OpenStreetMap contributors',
+ line:n=>`Line ${n}`,interchange:'Interchange · ',serving:'Lines serving this stop:',startHere:'Start here',goHere:'Go here',
+ loopName:(f,v)=>`${f} loop via ${v}`,arrow:'→',both:'⇄',km:'km',min:'min',m:'m',start:'start',passes:t=>`passes ${t}`,terminus:'terminus',changeTo:'change to',
+ back:'← All lines',brtLine:'BRT line',busLine:'Bus line',loop:'Loop',towards:'Towards',
+ lineInfo:(k,m,c)=>`${k} end to end · ≈${m} min ride (estimate) · ${c} mapped stops`,
+ fewStops:'Few stops on this line are mapped in OpenStreetMap yet — the bus still stops along the way; the grey “passes” rows show the areas it runs through.',
+ grpBRT:'BRT — Bus Rapid Transit (lines 98–105)',grpBus:'Amman Bus lines',grpBusSub:`${nBus} lines · tap to show`,
+ noStop:'No stop matches that. Try an area name in the trip planner.',stopK:l=>'Stop · lines '+l,hubK:'Terminal / hub',areaK:'Area',
+ noMatch:'No match — use Map to pick the spot',hintPick:w=>`Tap the map to set your ${w==='from'?'start':'destination'}`,near:t=>'Near '+t,thisArea:'this area',
+ lineNear:t=>`line near ${t} (no mapped stop)`,cleared:'Cleared. Pick a start and a destination.',walk:'🚶 Walk',onFoot:k=>`about ${k} on foot`,
+ none:m=>`No line runs within ${m} m of both points with at most one change. Try a point closer to a main road, or browse the Lines tab.`,
+ ways:n=>`${n} way${n>1?'s':''} to go`,walkTo:(m,t)=>`Walk ${m} m to <b>${t}</b>`,changeWalk:(m,t)=>`Change: walk ${m} m to <b>${t}</b>`,
+ ride:(b,t,mn,k,ns)=>`Ride ${b} towards <b>${t}</b> · ≈${mn} min, ${k}${ns?`, ${ns} mapped stop${ns>1?'s':''}`:''}`,getOff:t=>`Get off at <b>${t}</b>`,
+ walkDest:m=>`Walk ${m} m to your destination`,oneChange:'1 change',direct:'direct',install:'Install app',iosHow:'In Safari, tap the Share button (the square with an arrow), then choose <b>Add to Home Screen</b>. The map then opens like an app, full screen, and works offline.',andHow:'Open your browser menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>.',locate:'Show my location',circleK:'Circle / roundabout',places:'Places',here:'You are here',hereNear:t=>`near ${t}`,startHereMe:'Start trip from here',locErr:'Couldn\'t get your location.',locFramed:'Your location is blocked here because this map is open inside Claude\'s page viewer, which never allows location (it doesn\'t even ask). Tap the map where you are instead, or open the map on its own web address to use GPS.',
+ locDenied:'Location is turned off for this page.',locHow:'<b>iPhone (Safari):</b> tap <b>aA</b> in the address bar → Website Settings → Location → Allow. Also check Settings → Privacy &amp; Security → Location Services → Safari Websites.<br><b>Android (Chrome):</b> tap the icon left of the address → Permissions → Location → Allow.<br>Then reload the page and press the button again.',
+ locNoFix:'Your phone couldn\'t find a GPS position right now.',tapMe:'Tap my spot on the map',close:'Close',hintMe:'Tap the map where you are',locOut:'You seem to be outside the area this map covers.',myLoc:'My location',sheet:'Drag to resize the panel'},
+ar:{title:'شبكة الباص السريع وباص عمّان',sub:`${nAll-nBus} خطوط باص سريع · ${nBus} خطاً لباص عمّان · المواقف على الخريطة · مخطط رحلات`,tPlan:'خطّط رحلتك',tLines:'الخطوط',tStops:'المواقف',
+ from:'من',to:'إلى',ph:'موقف أو منطقة، أو اختر من الخريطة',mapBtn:'الخريطة',pickFromT:'اختر نقطة البداية من الخريطة',pickToT:'اختر وجهتك من الخريطة',swap:'⇅ تبديل',clear:'مسح',
+ intro:'اختر نقطة البداية والوجهة — اكتب اسم موقف أو منطقة، أو اضغط <b>الخريطة</b> ثم المس أي مكان. ستظهر الباصات المباشرة أولاً، ثم الرحلات بتبديل واحد.',
+ timeNote:'الأوقات تقديرية حسب طول المسار (الباص السريع ≈ 24 كم/س داخل المدينة و30 كم/س على خطّي الزرقاء ومادبا، الباص العادي ≈ 16 كم/س، المشي ≈ 4.5 كم/س، مع وقت انتظار معتاد). الخريطة المصدر لا تنشر جدول مواعيد. المواقف مأخوذة من OpenStreetMap؛ وحيث لا يوجد موقف محدد يعرض المخطط أقرب نقطة على الخط.',
+ findStop:'ابحث عن موقف',stopPh:'مثلاً: صويلح، الدستور، رأس العين',busOn:'إخفاء خطوط باص عمّان',busOff:'إظهار خطوط باص عمّان',reset:'الشبكة كاملة',
+ lang:'English',mapLabel:'خريطة الشبكة',attr:'الخطوط: خريطة رؤية عمّان 2026 · المواقف والطرق: © مساهمو OpenStreetMap',
+ line:n=>`خط ${n}`,interchange:'نقطة تبديل · ',serving:'الخطوط التي تمر بهذا الموقف:',startHere:'ابدأ من هنا',goHere:'اذهب إلى هنا',
+ loopName:(f,v)=>`${f} — خط دائري عبر ${v}`,arrow:'←',both:'⇄',km:'كم',min:'دقيقة',m:'م',start:'البداية',passes:t=>`يمر بـ ${t}`,terminus:'محطة نهائية',changeTo:'بدّل إلى',
+ back:'→ كل الخطوط',brtLine:'خط الباص السريع',busLine:'خط باص',loop:'دائري عبر',towards:'باتجاه',
+ lineInfo:(k,m,c)=>`${k} من البداية للنهاية · ≈${m} دقيقة (تقديري) · ${c} مواقف على الخريطة`,
+ fewStops:'قليل من مواقف هذا الخط موجود على OpenStreetMap حتى الآن — الباص يتوقف على طول الطريق؛ الأسطر الرمادية «يمر بـ» تبيّن المناطق التي يمر بها.',
+ grpBRT:'الباص السريع (الخطوط 98–105)',grpBus:'خطوط باص عمّان',grpBusSub:`${nBus} خطاً · اضغط للعرض`,
+ noStop:'لا يوجد موقف بهذا الاسم. جرّب اسم منطقة في مخطط الرحلات.',stopK:l=>'موقف · الخطوط '+l,hubK:'مجمع / محطة رئيسية',areaK:'منطقة',
+ noMatch:'لا نتائج — استخدم الخريطة لاختيار المكان',hintPick:w=>`المس الخريطة لتحديد ${w==='from'?'نقطة البداية':'وجهتك'}`,near:t=>'قرب '+t,thisArea:'هذه المنطقة',
+ lineNear:t=>`نقطة على الخط قرب ${t} (لا يوجد موقف محدد)`,cleared:'تم المسح. اختر نقطة البداية والوجهة.',walk:'🚶 مشياً',onFoot:k=>`حوالي ${k} مشياً`,
+ none:m=>`لا يوجد خط يمر ضمن ${m} م من النقطتين بتبديل واحد على الأكثر. جرّب نقطة أقرب إلى شارع رئيسي، أو تصفّح قائمة الخطوط.`,
+ ways:n=>n===1?'خيار واحد للوصول':n===2?'خياران للوصول':`${n} خيارات للوصول`,walkTo:(m,t)=>`امشِ ${m} م إلى <b>${t}</b>`,changeWalk:(m,t)=>`تبديل: امشِ ${m} م إلى <b>${t}</b>`,
+ ride:(b,t,mn,k,ns)=>`اركب ${b} باتجاه <b>${t}</b> · ≈${mn} دقيقة، ${k}${ns?`، ${ns} مواقف على الطريق`:''}`,getOff:t=>`انزل عند <b>${t}</b>`,
+ walkDest:m=>`امشِ ${m} م إلى وجهتك`,oneChange:'تبديل واحد',direct:'مباشر',install:'ثبّت التطبيق',iosHow:'في Safari اضغط زر المشاركة (المربع مع السهم)، ثم اختر <b>إضافة إلى الشاشة الرئيسية</b>. ستفتح الخريطة بعدها كتطبيق بملء الشاشة وتعمل بدون إنترنت.',andHow:'افتح قائمة المتصفح (⋮) واختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.',locate:'اعرض موقعي',circleK:'دوار / ميدان',places:'معالم',here:'أنت هنا',hereNear:t=>`قرب ${t}`,startHereMe:'ابدأ الرحلة من هنا',locErr:'تعذّر تحديد موقعك.',locFramed:'الموقع محجوب هنا لأن الخريطة مفتوحة داخل عارض صفحات Claude، وهو لا يسمح بالموقع أبداً (ولا يطلب الإذن حتى). المس الخريطة في المكان الذي أنت فيه بدلاً من ذلك، أو افتح الخريطة على رابطها الخاص لاستخدام GPS.',
+ locDenied:'خدمة الموقع مغلقة لهذه الصفحة.',locHow:'<b>آيفون (Safari):</b> اضغط <b>aA</b> في شريط العنوان ← إعدادات موقع الويب ← الموقع ← سماح. وتأكد أيضاً من الإعدادات ← الخصوصية والأمن ← خدمات الموقع ← مواقع Safari.<br><b>أندرويد (Chrome):</b> اضغط الأيقونة بجانب العنوان ← الأذونات ← الموقع ← سماح.<br>ثم أعد تحميل الصفحة واضغط الزر مرة أخرى.',
+ locNoFix:'لم يتمكن هاتفك من تحديد موقعك عبر GPS الآن.',tapMe:'حدّد مكاني على الخريطة',close:'إغلاق',hintMe:'المس الخريطة في المكان الذي أنت فيه',locOut:'يبدو أنك خارج المنطقة التي تغطيها هذه الخريطة.',myLoc:'موقعي',sheet:'اسحب لتغيير حجم اللوحة'}};
+const T=TX[LANG];
+document.title=AR?'خريطة باصات عمّان':'Amman Bus Map';
+document.querySelectorAll('[data-t]').forEach(el=>el.innerHTML=T[el.dataset.t]);
+$('#from').placeholder=$('#to').placeholder=T.ph;$('#stopq').placeholder=T.stopPh;$('#pickFrom').title=T.pickFromT;$('#pickTo').title=T.pickToT;
+$('#map').setAttribute('aria-label',T.mapLabel);$('#showAll').textContent=T.reset;
+$('#lang').textContent=T.lang;$('#lang').lang=AR?'en':'ar';
+$('#lang').onclick=()=>{const n=AR?'en':'ar';try{localStorage.setItem('amman-lang',n)}catch(e){}location.hash=n;location.reload()};
+// place names in the current language
+const nm=str=>{if(!str)return '';return AR?(D.arn[str]||String(str).split(' · ').pop()):String(str).split(' · ')[0]};
+
+const KX=111320*Math.cos(31.95*Math.PI/180),KY=110540;
+const isBRT=n=>n>=98;
+const nums=[...new Set(D.routes.map(r=>r.num))].sort((a,b)=>a-b);
+const BRTC={98:'#e4002b',99:'#0072ce',100:'#00a651',102:'#7a3db8',103:'#f39200',104:'#00a3ad',105:'#b5179e'};
+const COL={};let gi=0;
+nums.forEach(n=>{if(BRTC[n])COL[n]=BRTC[n];else{const h=(gi*137.508+20)%360;COL[n]=`hsl(${h.toFixed(0)} ${gi%2?62:72}% ${gi%3==0?38:44}%)`;gi++}});
+const R=D.routes.map(r=>{
+ const xy=r.coords.map(([la,ln])=>[ln*KX,la*KY]);const cum=[0];
+ for(let i=1;i<xy.length;i++)cum.push(cum[i-1]+Math.hypot(xy[i][0]-xy[i-1][0],xy[i][1]-xy[i-1][1]));
+ const name=r.loop?T.loopName(nm(r.from),nm(r.loop)):`${nm(r.from)} ${T.arrow} ${nm(r.to)}`;
+ return Object.assign(r,{xy,cum,name,col:COL[r.num],brt:isBRT(r.num),speed:(r.num>=102?30:isBRT(r.num)?24:16)*1000/60});
+});
+const S=D.stations.map((s,i)=>Object.assign(s,{i,
+ label:AR?s.arn:(s.en&&s.ar&&s.en!==s.ar?`${s.en} · ${s.ar}`:(s.en||s.ar)),
+ alt:AR?(s.en&&!/^Stop near/.test(s.en)&&s.en!==s.arn?s.en:''):(s.ar&&s.en?s.ar:''),
+ main:AR?s.arn:(s.en||s.ar)}));
+const mins=m=>Math.max(1,Math.round(m));
+const fmtKm=m=>(m/1000).toFixed(m<10000?1:0)+' '+T.km;
+function nearestOn(r,p){const px=p[1]*KX,py=p[0]*KY;let b={d:1e18,pos:0,pt:null};
+ for(let i=0;i<r.xy.length-1;i++){const a=r.xy[i],c=r.xy[i+1],dx=c[0]-a[0],dy=c[1]-a[1],L=dx*dx+dy*dy;
+  const u=L?Math.max(0,Math.min(1,((px-a[0])*dx+(py-a[1])*dy)/L)):0,x=a[0]+u*dx,y=a[1]+u*dy,d=Math.hypot(x-px,y-py);
+  if(d<b.d)b={d,pos:r.cum[i]+u*Math.sqrt(L),pt:[y/KY,x/KX]}}return b}
+function pointAt(r,pos){let i=r.cum.findIndex(c=>c>=pos);if(i<=0)return r.coords[Math.max(0,i)];
+ const u=(pos-r.cum[i-1])/((r.cum[i]-r.cum[i-1])||1),a=r.coords[i-1],b=r.coords[i];return[a[0]+u*(b[0]-a[0]),a[1]+u*(b[1]-a[1])]}
+function sliceLine(r,p0,p1){const out=[pointAt(r,p0)];for(let i=0;i<r.cum.length;i++)if(r.cum[i]>p0&&r.cum[i]<p1)out.push(r.coords[i]);out.push(pointAt(r,p1));return out}
+function stopNear(r,pos,tol=350){let b=null;for(const [sp,si] of r.stops){const d=Math.abs(sp-pos);if(d<tol&&(!b||d<b.d))b={d,s:S[si],pos:sp}}return b}
+function placeNear(ll){let b=null,bd=1e18;for(const l of D.labels){const d=Math.hypot((l.lng-ll[1])*KX,(l.lat-ll[0])*KY);if(d<bd){bd=d;b=l}}return b&&bd<3000?nm(b.n):T.thisArea}
+function nameAt(r,pos){const s=stopNear(r,pos);return s?{txt:s.s.label,pos:s.pos,stop:s.s}:{txt:T.lineNear(placeNear(pointAt(r,pos))),pos,stop:null}}
+
+// ---------- map ----------
+const map=L.map('map',{preferCanvas:true,zoomControl:true,attributionControl:true,minZoom:9,maxZoom:18}).setView([31.975,35.91],12);
+map.attributionControl.setPrefix(false).addAttribution(T.attr);
+const roadL=L.layerGroup().addTo(map);
+const govL=L.layerGroup().addTo(map);
+D.gov.forEach(c=>L.polyline(c,{color:'#999',weight:1.5,dashArray:'6 5',interactive:false}).addTo(govL));
+D.roads.sort((a,b)=>b.k-a.k).forEach(rd=>L.polyline(rd.c,{color:'#ccc',weight:[4,3,2,1.3][rd.k],interactive:false}).addTo(roadL));
+function resolveRoads(){const tmp=document.createElement('i');document.body.appendChild(tmp);
+ const get=v=>{tmp.style.color=`var(${v})`;return getComputedStyle(tmp).color};const c1=get('--road'),c2=get('--road2');tmp.remove();
+ roadL.eachLayer(l=>l.setStyle({color:l.options.weight>=3?c1:c2}));const c3=get('--mute');govL.eachLayer(l=>l.setStyle({color:c3}))}
+resolveRoads();
+const lblL=L.layerGroup().addTo(map);
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',resolveRoads);
+new MutationObserver(resolveRoads).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+// labels: one list, placed greedily by priority so nothing overlaps; more appear as you zoom in
+const LT={hub:[1,0,99,12.5],city:[2,0,99,15],town:[3,10,99,12.5],suburb:[4,11,99,12.5],quarter:[5,12,99,11.5],neighbourhood:[6,13,99,11],village:[6,12,99,11.5]};
+const LBL=[...D.govl.map(g=>({ll:[g.lat,g.lng],t:AR?g.ar:g.en,c:'gov',p:0,z0:9,z1:12,fs:AR?15:13,w:AR?.55:.78})),
+ ...D.labels.filter(l=>LT[l.t]).map(l=>{const [p,z0,z1,fs]=LT[l.t];return{ll:[l.lat,l.lng],t:nm(l.n),c:l.t,p,z0,z1,fs}}),
+ ...D.streets.map(s=>({ll:[s.lat,s.lng],t:AR?s.ar:(s.en||s.ar),c:'st k'+s.k,p:7+s.k,z0:[13,14,14,15][s.k],z1:99,fs:s.k?10.5:11.5,a:s.a}))];
+// landmark categories: colour, glyph, names
+const PC={gov:['#2b4c7e','M12 3 2 8v2h20V8zM4 11h3v7H4zm6.5 0h3v7h-3zM17 11h3v7h-3zM2 19h20v2H2z','Government','مبنى حكومي'],
+ embassy:['#4a6fa5','M5 2h2v20H5zM8 3h11l-2.5 4L19 11H8z','Embassy','سفارة'],
+ hotel:['#7b3fa0','M2 19V6h2v8h7V9h7a4 4 0 0 1 4 4v6h-2v-2H4v2zM7.5 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z','5-star hotel','فندق خمس نجوم'],
+ museum:['#b5651d','M3 4h18v16H3zm2 2v9l4-4 3 3 3-3 4 4V6z','Museum / gallery','متحف / معرض'],
+ sight:['#c98500','M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21.2l1.6-7L2 9.5l7.1-.6z','Attraction / historic site','معلم سياحي / موقع أثري'],
+ mall:['#e07a1f','M5 8h14l-1 13H6zM9 8V7a3 3 0 0 1 6 0v1h-2V7a1 1 0 0 0-2 0v1z','Shopping mall','مركز تسوق'],
+ park:['#2e8b57','M12 2a6 6 0 0 0-3 11.2V14h2v8h2v-8h2v-.8A6 6 0 0 0 12 2z','Park','حديقة'],
+ stadium:['#3d7d8c','M12 5C6 5 2 7.7 2 11v3c0 3.3 4 6 10 6s10-2.7 10-6v-3c0-3.3-4-6-10-6zm0 3c3.9 0 6 1.6 6 3s-2.1 3-6 3-6-1.6-6-3 2.1-3 6-3z','Stadium','ملعب'],
+ uni:['#1d6f9f','M12 3 1 9l11 6 9-4.9V17h2V9zM5 13.2V17c0 1.7 3.1 4 7 4s7-2.3 7-4v-3.8L12 17z','University','جامعة'],
+ hospital:['#c62828','M9 3h6v6h6v6h-6v6H9v-6H3V9h6z','Hospital','مستشفى']};
+const picon=c=>`<div class="pi" style="background:${PC[c][0]}"><svg viewBox="0 0 24 24"><path d="${PC[c][1]}"/></svg></div>`;
+const PO=D.pois.map(p=>({...p,ll:[p.lat,p.lng],t:AR?p.ar:p.en,alt:AR?(p.en!==p.ar?p.en:''):(p.ar!==p.en?p.ar:''),z0:p.m?13:15}));
+const poiL=L.layerGroup().addTo(map),poiShown=new Set();
+const POS=[...PO].sort((a,b)=>b.m-a.m||['hotel','gov','museum','mall','uni','hospital','stadium','sight','park','embassy'].indexOf(a.c)-['hotel','gov','museum','mall','uni','hospital','stadium','sight','park','embassy'].indexOf(b.c));
+PO.forEach(p=>{p.mk=L.marker(p.ll,{icon:L.divIcon({className:'',html:picon(p.c),iconSize:[22,22]}),title:p.t,zIndexOffset:500}).on('click',()=>L.popup({offset:[0,-6]}).setLatLng(p.ll).setContent(placePopup(p.t,p.alt,PC[p.c][AR?3:2],p.ll,p.c)).openOn(map))});
+function placePopup(t,alt,k,ll,c){const el=document.createElement('div');el.className='pop';
+ el.innerHTML=`<b>${esc(t)}</b>${alt?`<div style="font-size:13px" ${AR?'dir="ltr" style="text-align:right"':'class="ar"'}>${esc(alt)}</div>`:''}<div class="cat">${c?picon(c):''}${esc(k)}</div>
+ <div class="row" style="margin-top:8px"><button class="btn" data-a="from">${T.startHere}</button><button class="btn" data-a="to">${T.goHere}</button></div>`;
+ el.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a){setPoint(a.dataset.a,ll,t);map.closePopup();tab('plan')}});return el}
+LBL.push(...D.circles.map(c=>({ll:[c.lat,c.lng],t:AR?c.ar:c.en,c:'circ'+(c.n?' num':''),p:c.n?1.5:5.5,z0:c.n?12:13,z1:99,fs:c.n?12.5:11.5,ring:1,circ:c})),
+ ...PO.map(p=>({ll:p.ll,t:p.t,c:'poi',p:p.m?6.5:9.5,z0:p.m?15:16,z1:99,fs:11,poi:p})));
+LBL.forEach(l=>{l.cw=l.fs*(l.w||(/[؀-ۿ]/.test(l.t)?.5:.56))*l.t.length+6+(l.ring?14:0);l.ch=l.fs+4});
+function placeLabels(){lblL.clearLayers();const z=map.getZoom(),b=map.getBounds().pad(.1),boxes=[];
+ const free=q=>boxes.every(o=>q[2]<o[0]||q[0]>o[2]||q[3]<o[1]||q[1]>o[3]);
+ // landmark icons first, so labels keep clear of them
+ for(const p of POS){let on=z>=p.z0&&b.contains(p.ll),q;
+  if(on){const c=map.latLngToLayerPoint(p.ll);q=[c.x-13,c.y-13,c.x+13,c.y+13];on=free(q)}
+  if(on)boxes.push(q);p.on=on;
+  if(on!==poiShown.has(p)){on?(poiL.addLayer(p.mk),poiShown.add(p)):(poiL.removeLayer(p.mk),poiShown.delete(p))}}
+ for(const l of LBL.filter(l=>z>=l.z0&&z<=l.z1&&b.contains(l.ll)).sort((x,y)=>x.p-y.p)){
+  const pt=map.latLngToLayerPoint(l.ll);let st=`--a:${l.a||0}deg`,q;
+  let html=esc(l.t);
+  if(l.poi&&!l.poi.on)continue;
+  if(l.ring||l.poi){const o=l.ring?-7:14,c=[[o,-l.ch/2,0],[-l.cw-o,-l.ch/2,1]].map(([dx,dy,f])=>[dx,dy,[pt.x+dx,pt.y+dy,pt.x+dx+l.cw,pt.y+dy+l.ch],f]);
+   const k=c.find(x=>free(x[2]));if(!k)continue;q=k[2];st=`transform:translate(${k[0]}px,${k[1]}px)`;if(l.ring)html=k[3]?`${esc(l.t)}<i></i>`:`<i></i>${esc(l.t)}`}
+  else if(l.c==='hub'){const c=[[10,-l.ch-6],[-10-l.cw,-l.ch-6],[10,6],[-10-l.cw,6]].map(([dx,dy])=>[dx,dy,[pt.x+dx,pt.y+dy,pt.x+dx+l.cw,pt.y+dy+l.ch]]);
+   const k=c.find(x=>free(x[2]));if(!k)continue;q=k[2];st=`transform:translate(${k[0]}px,${k[1]}px)`}
+  else{const r=(l.a||0)*Math.PI/180,w=Math.abs(l.cw*Math.cos(r))+Math.abs(l.ch*Math.sin(r)),h=Math.abs(l.cw*Math.sin(r))+Math.abs(l.ch*Math.cos(r));
+   q=[pt.x-w/2,pt.y-h/2,pt.x+w/2,pt.y+h/2];if(l.c!=='gov'&&!free(q))continue}
+  boxes.push(q);
+  L.marker(l.ll,{icon:L.divIcon({className:'lbl '+l.c,html:`<span style="${st}">${html}</span>`,iconSize:[0,0]}),interactive:false,keyboard:false,zIndexOffset:l.c==='hub'?1000:-100}).addTo(lblL)}}
+map.on('zoomend moveend',placeLabels);
+const lineL=L.layerGroup().addTo(map),stopL=L.layerGroup().addTo(map),hiL=L.layerGroup().addTo(map),tripL=L.layerGroup().addTo(map);
+let showBus=false;
+function drawLines(){lineL.clearLayers();
+ R.filter(r=>showBus||r.brt).sort((a,b)=>a.brt-b.brt).forEach(r=>{const w=r.brt?5:3;
+  L.polyline(r.coords,{color:'#fff',weight:w+3,opacity:.9,interactive:false}).addTo(lineL);
+  L.polyline(r.coords,{color:r.col,weight:w,opacity:.95}).addTo(lineL)
+   .bindTooltip(`${T.line(r.num)}: ${esc(r.name)}`,{sticky:true}).on('click',()=>openLine(r.num,r.dir))})}
+function drawStops(){stopL.clearLayers();
+ S.filter(s=>showBus||s.routes.some(isBRT)).forEach(s=>{const rs=showBus?s.routes:s.routes.filter(isBRT),x=rs.length>1;
+  L.circleMarker([s.lat,s.lng],{radius:x?6:4.5,color:x?'#16181c':'#555',weight:x?2.5:1.5,fillColor:'#fff',fillOpacity:1})
+   .bindPopup(()=>stopPopup(s)).addTo(stopL)})}
+function stopPopup(s){const el=document.createElement('div');el.className='pop';
+ el.innerHTML=`<b>${esc(s.main)}</b>${s.alt?`<div class="${AR?'':'ar'}" ${AR?'dir="ltr" style="text-align:right"':''}>${esc(s.alt)}</div>`:''}<div style="font-size:12px;color:var(--mute);margin-top:4px">${s.routes.length>1?T.interchange:''}${T.serving}</div><div class="bs">${s.routes.map(n=>badge(n,'button')).join('')}</div>
+ <div class="row" style="margin-top:8px"><button class="btn" data-a="from">${T.startHere}</button><button class="btn" data-a="to">${T.goHere}</button></div>`;
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){openLine(+b.dataset.n,0);map.closePopup()}
+  const a=e.target.closest('[data-a]');if(a){setPoint(a.dataset.a,[s.lat,s.lng],s.label);map.closePopup();tab('plan')}});return el}
+function badge(n,tag='span'){return `<${tag} class="badge${isBRT(n)?' brt':''}" style="background:${COL[n]}" data-n="${n}" title="${T.line(n)}">${n}</${tag}>`}
+function setBus(on){showBus=on;$('#busToggle').textContent=on?T.busOn:T.busOff;$('#busToggle').classList.toggle('on',on);drawLines();drawStops()}
+setBus(false);
+// keep things visible above the mobile sheet
+const mob=()=>innerWidth<760;
+const sheetPx=()=>mob()?$('aside').getBoundingClientRect().height:0;
+const pad=(p=24)=>({paddingTopLeft:[p,p+(mob()?44:0)],paddingBottomRight:[p,p+sheetPx()]});
+const fit=(b,p,now)=>map.fitBounds(b,{...pad(p),animate:!now});
+const center=(ll,z)=>{map.setView(ll,z,{animate:false});if(mob())map.panBy([0,sheetPx()/2],{animate:false})};
+const homeB=now=>fit(L.latLngBounds(R.filter(r=>r.num!==105).flatMap(r=>r.coords)),20,now===true);
+homeB(true);
+$('#busToggle').onclick=()=>setBus(!showBus);
+$('#showAll').onclick=()=>{hiL.clearLayers();tripL.clearLayers();homeB()};
+function arrows(r,layer){const step=Math.max(600,r.len/14);for(let p=step/2;p<r.len;p+=step){const a=pointAt(r,p),b=pointAt(r,Math.min(r.len,p+30));
+ const ang=Math.atan2((b[1]-a[1])*KX,(b[0]-a[0])*KY)*180/Math.PI;
+ L.marker(a,{icon:L.divIcon({className:'arrow',html:`<div style="transform:rotate(${ang}deg);color:${r.col};font-weight:900;font-size:16px;text-shadow:0 0 3px #fff,0 0 3px #fff">▲</div>`,iconSize:[16,16]}),interactive:false}).addTo(layer)}}
+
+// ---------- mobile bottom sheet ----------
+const aside=$('aside');let shState='half';
+const peekH=()=>$('#grab').offsetHeight+$('aside header').offsetHeight+$('.tabs').offsetHeight;
+const shH=st=>st==='peek'?peekH():st==='full'?innerHeight*.9:innerHeight*.48;
+function setSh(px){document.documentElement.style.setProperty('--sh',px+'px');document.documentElement.style.setProperty('--shpx',px+'px')}
+function sheet(st){shState=st;if(mob())setSh(shH(st))}
+{let y0=null,h0=0,t0=0,moved=0;
+ const down=e=>{if(!mob()||e.target.closest('button:not(.grab)'))return;y0=e.clientY;h0=aside.getBoundingClientRect().height;t0=performance.now();moved=0;aside.classList.add('drag');e.currentTarget.setPointerCapture?.(e.pointerId)};
+ const move=e=>{if(y0===null)return;const dy=y0-e.clientY;moved=Math.max(moved,Math.abs(dy));setSh(Math.max(peekH(),Math.min(innerHeight*.92,h0+dy)))};
+ const up=e=>{if(y0===null)return;aside.classList.remove('drag');const dy=y0-e.clientY,v=dy/Math.max(1,performance.now()-t0);y0=null;
+  if(moved<6){sheet(shState==='peek'?'half':'peek');return}
+  const h=aside.getBoundingClientRect().height;let st=['peek','half','full'].map(k=>[k,Math.abs(shH(k)-h)]).sort((a,b)=>a[1]-b[1])[0][0];
+  if(v>.5)st=h>shH('half')?'full':'half';else if(v<-.5)st=h<shH('half')?'peek':'half';sheet(st)};
+ [$('#grab'),$('aside header'),$('.tabs')].forEach(el=>{el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)});
+ $('#grab').title=T.sheet;$('#grab').setAttribute('aria-label',T.sheet);
+ $('#grab').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sheet(shState==='full'?'peek':shState==='peek'?'half':'full')}});
+ let rz;addEventListener('resize',()=>{sheet(shState);clearTimeout(rz);rz=setTimeout(()=>{map.invalidateSize();placeLabels()},150)});sheet('half');
+ setTimeout(()=>{map.invalidateSize();if(!P.from&&!P.to)homeB(true)},30)}
+
+// ---------- my location ----------
+let meM,meC;
+function flash(t){const h=$('#hint');h.textContent=t;h.style.display='block';clearTimeout(flash.t);flash.t=setTimeout(()=>{if(!picking)h.style.display='none'},5000)}
+const Loc=L.Control.extend({options:{position:'topleft'},onAdd(){const b=L.DomUtil.create('button','locbtn leaflet-bar');
+ b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>';
+ b.title=T.locate;b.setAttribute('aria-label',T.locate);L.DomEvent.disableClickPropagation(b);b.onclick=locate;return b}});
+new Loc().addTo(map);
+const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+function showMe(ll,acc){
+  if(meM){map.removeLayer(meM);meC&&map.removeLayer(meC);meC=null}
+  if(acc)meC=L.circle(ll,{radius:Math.min(acc,1500),color:'#1f6feb',weight:1,fillColor:'#1f6feb',fillOpacity:.1,interactive:false}).addTo(map);
+  meM=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18]}),zIndexOffset:2000,keyboard:false}).addTo(map);
+  const el=document.createElement('div');el.className='pop';
+  el.innerHTML=`<b>${T.here}</b><div style="color:var(--mute);font-size:13px">${esc(T.hereNear(placeNear(ll)))}</div><button class="btn" style="margin-top:8px">${T.startHereMe}</button>`;
+  el.querySelector('button').onclick=()=>{setPoint('from',ll,T.myLoc);map.closePopup();tab('plan');sheet('half')};
+  meM.bindPopup(el);center(ll,16);meM.openPopup()}
+function locDialog(msg,how){const d=$('#dlg');
+  d.innerHTML=`<p><b>${msg}</b></p>${how?`<p class="how">${how}</p>`:''}<div class="row"><button class="btn primary" data-k="tap">${T.tapMe}</button><button class="btn" data-k="x">${T.close}</button></div>`;
+  d.style.display='block';d.querySelector('[data-k=tap]').focus();
+  d.onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;d.style.display='none';if(k==='tap')pick('me')}}
+// ---------- install as an app (only works on the map's own web address) ----------
+{const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let dp=null;const ib=$('#install');ib.textContent=T.install;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(!framed&&!standalone&&ios)ib.hidden=false;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(!framed)ib.hidden=false});
+ ib.onclick=async()=>{if(dp){dp.prompt();await dp.userChoice.catch(()=>{});dp=null;ib.hidden=true;return}
+  const d=$('#dlg');d.innerHTML=`<p>${ios?T.iosHow:T.andHow}</p><div class="row"><button class="btn primary" data-k="x">${T.close}</button></div>`;d.style.display='block';d.onclick=e=>{if(e.target.closest('[data-k]'))d.style.display='none'}};
+ if(!framed&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}
+function locate(){const b=document.querySelector('.locbtn');
+ if(!navigator.geolocation){locDialog(T.locErr,'');return}
+ b.classList.add('busy');const t0=performance.now();
+ navigator.geolocation.getCurrentPosition(pos=>{b.classList.remove('busy');$('#dlg').style.display='none';const ll=[pos.coords.latitude,pos.coords.longitude];
+  if(!(ll[0]>31.5&&ll[0]<32.25&&ll[1]>35.55&&ll[1]<36.3)){flash(T.locOut);return}
+  showMe(ll,pos.coords.accuracy)},
+ err=>{b.classList.remove('busy');
+  // an instant refusal inside a frame means the frame forbids location: no prompt is possible there
+  if(err.code===1&&framed)locDialog(T.locFramed,'');
+  else if(err.code===1)locDialog(T.locDenied,T.locHow);
+  else locDialog(T.locNoFix,'')},{enableHighAccuracy:true,timeout:12000,maximumAge:30000})}
+
+// ---------- tabs ----------
+function tab(p){if(shState==='peek')sheet('half');document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));
+ document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on',x.id==='p-'+p))}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.p));
+
+// ---------- lines ----------
+function lineRow(n){const rs=R.filter(r=>r.num===n).sort((a,b)=>a.dir-b.dir),r=rs[0];
+ return `<button class="line" data-n="${n}">${badge(n)}<span class="t">${esc(r.loop?r.name:`${nm(r.from)} ${T.both} ${nm(r.to)}`)}</span><span class="m">${fmtKm(r.len)} · ≈${mins(r.len/r.speed)} ${T.min}</span></button>`}
+$('#lineList').innerHTML=`<div class="grp">${T.grpBRT}</div>${nums.filter(isBRT).map(lineRow).join('')}
+ <details class="bus"><summary>${T.grpBus} <small>${T.grpBusSub}</small></summary><div class="in">${nums.filter(n=>!isBRT(n)).map(lineRow).join('')}</div></details>`;
+$('#lineList').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)openLine(+b.dataset.n,0)});
+function openLine(n,dir){tab('lines');const rs=R.filter(r=>r.num===n).sort((a,b)=>a.dir-b.dir);const r=rs.find(x=>x.dir===dir)||rs[0];
+ hiL.clearLayers();tripL.clearLayers();
+ L.polyline(r.coords,{color:'#fff',weight:12,opacity:.9,interactive:false}).addTo(hiL);
+ L.polyline(r.coords,{color:r.col,weight:8,interactive:false}).addTo(hiL);arrows(r,hiL);
+ r.stops.forEach(([p,si])=>{const s=S[si];L.circleMarker([s.lat,s.lng],{radius:7,color:r.col,weight:3,fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(s.label)).bindPopup(()=>stopPopup(s)).addTo(hiL)});
+ [['A',r.coords[0]],['B',r.coords[r.coords.length-1]]].forEach(([t,c])=>L.marker(c,{icon:L.divIcon({className:'',html:`<div class="badge${r.brt?' brt':''}" style="background:${r.col};box-shadow:0 0 0 2px #fff">${t==='A'?r.num:'■'}</div>`,iconSize:[34,24],iconAnchor:[17,12]})}).addTo(hiL));
+ fit(L.latLngBounds(r.coords),30);sheet('half');
+ const items=[{pos:0,k:'end',t:r.from},...r.stops.map(([p,si])=>({pos:p,k:'st',s:S[si]})),...r.via.filter(([p])=>p>300&&p<r.len-300).map(([p,n])=>({pos:p,k:'via',t:n})),{pos:r.len,k:'end',t:r.loop?r.from:r.to}].sort((a,b)=>a.pos-b.pos);
+ const li=items.map(it=>{const tm=`<span class="tm">${it.pos?`${fmtKm(it.pos)} · ≈${mins(it.pos/r.speed)} ${T.min}`:T.start}</span>`;
+  if(it.k==='via')return `<li class="via">${esc(T.passes(nm(it.t)))}</li>`;
+  if(it.k==='end')return `<li class="st x">${tm}<b>${esc(AR?nm(it.t):it.t)}</b><br><small style="color:var(--mute)">${T.terminus}</small></li>`;
+  const others=it.s.routes.filter(x=>x!==n);
+  return `<li class="st${others.length?' x':''}">${tm}<button class="nm" data-s="${it.s.i}">${esc(it.s.label)}</button>${others.length?`<div class="bs">${T.changeTo} ${others.map(x=>badge(x,'button')).join('')}</div>`:''}</li>`}).join('');
+ $('#lineDetail').innerHTML=`<div class="detail"><button class="btn" id="back">${T.back}</button>
+  <h2>${badge(n)} ${r.brt?T.brtLine:T.busLine} ${n}</h2>
+  <div class="dirs">${rs.map(x=>`<button class="btn${x.dir===r.dir?' primary':''}" data-dir="${x.dir}">${x.loop?T.loop:T.towards} ${esc(nm(x.loop?x.loop:x.to))}</button>`).join('')}</div>
+  <div style="font-size:13px;color:var(--mute)">${T.lineInfo(fmtKm(r.len),mins(r.len/r.speed),r.stops.length)}</div>
+  <ul class="strip" style="--c:${r.col}">${li}</ul>
+  ${r.stops.length<4?`<p class="note">${T.fewStops}</p>`:''}</div>`;
+ $('#lineList').style.display='none';$('#lineDetail').scrollIntoView?.({block:'start'});
+ $('#back').onclick=()=>{$('#lineDetail').innerHTML='';$('#lineList').style.display='';hiL.clearLayers()};
+ $('#lineDetail').querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>openLine(n,+b.dataset.dir));
+ $('#lineDetail').querySelector('.strip').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){openLine(+b.dataset.n,0);return}
+  const s=e.target.closest('[data-s]');if(s){const st=S[+s.dataset.s];center([st.lat,st.lng],16);sheet('peek');L.popup().setLatLng([st.lat,st.lng]).setContent(stopPopup(st)).openOn(map)}})}
+
+// ---------- stops ----------
+const srch=s=>[s.en,s.ar,s.arn].filter(Boolean).join(' ').toLowerCase();
+function renderStops(q=''){q=q.trim().toLowerCase();
+ const list=S.filter(s=>!q||srch(s).includes(q)||s.routes.some(n=>String(n)===q)).sort((a,b)=>b.routes.some(isBRT)-a.routes.some(isBRT)||b.routes.length-a.routes.length||String(a.label).localeCompare(b.label,LANG));
+ $('#stopList').innerHTML=list.length?list.map(s=>`<button class="line" data-s="${s.i}"><span class="t">${esc(s.main)}${s.alt?`<br><span style="color:var(--mute);font-size:13px" ${AR?'dir="ltr"':'class="ar"'}>${esc(s.alt)}</span>`:''}</span><span style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:45%">${s.routes.map(n=>badge(n)).join('')}</span></button>`).join(''):`<p class="empty">${T.noStop}</p>`}
+renderStops();$('#stopq').oninput=e=>renderStops(e.target.value);
+$('#stopList').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=S[+b.dataset.s];center([s.lat,s.lng],16);sheet('peek');L.popup().setLatLng([s.lat,s.lng]).setContent(stopPopup(s)).openOn(map);};
+
+// ---------- trip planner ----------
+const P={from:null,to:null},pins={};
+const places=[...S.map(s=>({n:s.label,q:srch(s),ll:[s.lat,s.lng],k:T.stopK(s.routes.join(', ')),h:0})),...D.labels.map(l=>({n:nm(l.n),q:(l.n+' '+(D.arn[l.n]||'')).toLowerCase(),ll:[l.lat,l.lng],k:l.t==='hub'?T.hubK:T.areaK,h:l.t==='hub'?1:0})),
+ ...D.circles.map(c=>({n:AR?c.ar:c.en,q:(c.ar+' '+c.en).toLowerCase(),ll:[c.lat,c.lng],k:T.circleK,h:c.n?1:.5})),
+ ...PO.map(p=>({n:p.t,q:(p.ar+' '+p.en).toLowerCase(),ll:p.ll,k:PC[p.c][AR?3:2],h:p.m?.4:0}))].sort((a,b)=>b.h-a.h);
+function setPoint(which,ll,name){P[which]={ll,name};$('#'+which).value=name;
+ if(pins[which])map.removeLayer(pins[which]);
+ pins[which]=L.marker(ll,{icon:L.divIcon({className:'',html:`<div class="pin" style="background:${which==='from'?'#1f9d55':'#c8102e'}"></div>`,iconSize:[26,26],iconAnchor:[13,26]})}).addTo(map);
+ if(!(P.from&&P.to))center(ll,Math.max(map.getZoom(),15));
+ plan()}
+['from','to'].forEach(w=>{const inp=$('#'+w),box=$('#sug-'+w);
+ inp.addEventListener('input',()=>{const q=inp.value.trim().toLowerCase();if(q.length<2){box.style.display='none';return}
+  const m=places.filter(p=>p.q.includes(q)).slice(0,12);
+  box.innerHTML=m.map(p=>`<button data-i="${places.indexOf(p)}">${esc(p.n)}<small>${esc(p.k)}</small></button>`).join('')||`<div class="empty" style="padding:10px">${T.noMatch}</div>`;box.style.display='block'});
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=places[+b.dataset.i];box.style.display='none';setPoint(w,p.ll,p.n)});
+ inp.addEventListener('blur',()=>setTimeout(()=>box.style.display='none',200))});
+let picking=null;
+function pick(w){picking=w;$('#hint').textContent=w==='me'?T.hintMe:T.hintPick(w);$('#hint').style.display='block';$('#pickFrom').classList.toggle('on',w==='from');$('#pickTo').classList.toggle('on',w==='to');sheet('peek')}
+$('#pickFrom').onclick=()=>pick('from');$('#pickTo').onclick=()=>pick('to');
+map.on('click',e=>{if(!picking)return;const ll=[e.latlng.lat,e.latlng.lng];if(picking==='me')showMe(ll,0);else setPoint(picking,ll,T.near(placeNear(ll)));picking=null;$('#hint').style.display='none';$('#pickFrom').classList.remove('on');$('#pickTo').classList.remove('on')});
+$('#swap').onclick=()=>{const a=P.from,b=P.to;if(a)setPoint('to',a.ll,a.name);else{P.to=null;$('#to').value=''}if(b)setPoint('from',b.ll,b.name);else{P.from=null;$('#from').value=''}};
+$('#clear').onclick=()=>{P.from=P.to=null;$('#from').value=$('#to').value='';Object.values(pins).forEach(p=>map.removeLayer(p));tripL.clearLayers();$('#results').innerHTML=`<p class="empty">${T.cleared}</p>`};
+
+const G=new Map(),cell=250,key=(x,y)=>Math.floor(x/cell)+','+Math.floor(y/cell);
+const samples=R.map((r,ri)=>{const out=[];for(let p=0;p<=r.len;p+=80){const ll=pointAt(r,p),x=ll[1]*KX,y=ll[0]*KY;out.push({p,x,y});const k=key(x,y);if(!G.has(k))G.set(k,[]);G.get(k).push([ri,p,x,y])}return out});
+const WALK=75,MAXW=900;
+function plan(){tripL.clearLayers();if(!P.from||!P.to)return;
+ const o=P.from.ll,d=P.to.ll,direct=Math.hypot((o[1]-d[1])*KX,(o[0]-d[0])*KY);
+ const NO=R.map(r=>nearestOn(r,o)),ND=R.map(r=>nearestOn(r,d));const opts=[];
+ R.forEach((r,i)=>{const a=NO[i],b=ND[i];if(a.d<MAXW&&b.d<MAXW&&b.pos-a.pos>150){const wait=r.brt?5:10;
+  opts.push({t:a.d/WALK+wait+(b.pos-a.pos)/r.speed+b.d/WALK,legs:[{r,from:a,to:b}],walk:a.d+b.d})}});
+ const A=R.map((r,i)=>i).filter(i=>NO[i].d<MAXW),B=new Set(R.map((r,i)=>i).filter(i=>ND[i].d<MAXW));
+ const best=new Map();
+ A.forEach(ai=>{const ra=R[ai],a0=NO[ai];
+  for(const s of samples[ai]){if(s.p<a0.pos+100)continue;const gx=Math.floor(s.x/cell),gy=Math.floor(s.y/cell);
+   for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const c=G.get((gx+dx)+','+(gy+dy));if(!c)continue;
+    for(const [bi,pb,x,y] of c){if(!B.has(bi)||R[bi].num===ra.num)continue;const b1=ND[bi];if(b1.pos-pb<150)continue;const tw=Math.hypot(x-s.x,y-s.y);if(tw>300)continue;
+     const rb=R[bi],t=a0.d/WALK+(ra.brt?5:10)+(s.p-a0.pos)/ra.speed+tw/WALK+(rb.brt?5:10)+(b1.pos-pb)/rb.speed+b1.d/WALK;
+     const k=ra.num+'-'+rb.num;if(!best.has(k)||best.get(k).t>t)best.set(k,{t,legs:[{r:ra,from:a0,to:{pos:s.p,pt:[s.y/KY,s.x/KX],d:0}},{r:rb,from:{pos:pb,pt:[y/KY,x/KX],d:tw},to:b1}],walk:a0.d+b1.d+tw})}}}});
+ const bestDirect=Math.min(1e9,...opts.map(x=>x.t)),directNums=new Set(opts.map(x=>x.legs[0].r.num));
+ for(const op of best.values()){const [l1,l2]=op.legs;
+  if(op.t>=bestDirect||directNums.has(l1.r.num)||directNums.has(l2.r.num))continue;
+  if(l1.to.pos-l1.from.pos<1000||l2.to.pos-l2.from.pos<1000)continue;
+  opts.push(op)}
+ opts.sort((x,y)=>x.t-y.t);
+ const seen=new Set(),top=[];for(const op of opts){const k=op.legs.map(l=>l.r.num).join('>');if(seen.has(k))continue;seen.add(k);top.push(op);if(top.length>=5)break}
+ const walkOnly=direct<2000?`<div class="opt" data-w="1"><div class="hd"><span>${T.walk}</span><b>≈${mins(direct*1.3/WALK)} ${T.min}</b></div><div style="font-size:13px;color:var(--mute)">${T.onFoot(fmtKm(direct*1.3))}</div></div>`:'';
+ if(!top.length){$('#results').innerHTML=walkOnly+`<p class="empty">${T.none(MAXW)}</p>`;return}
+ $('#results').innerHTML=`<div class="grp">${T.ways(top.length)}</div>`+top.map((op,k)=>{
+  const legs=[];op.legs.forEach((l,j)=>{const f=nameAt(l.r,l.from.pos),t=nameAt(l.r,l.to.pos),ns=l.r.stops.filter(([p])=>p>l.from.pos+20&&p<l.to.pos-20).length;
+   legs.push(`<li>${(j===0?T.walkTo:T.changeWalk)(Math.round(l.from.d),esc(f.txt))}</li>`);
+   legs.push(`<li class="ride" style="--c:${l.r.col}">${T.ride(badge(l.r.num),esc(nm(l.r.loop?l.r.loop:l.r.to)),mins((l.to.pos-l.from.pos)/l.r.speed),fmtKm(l.to.pos-l.from.pos),ns)}<br>${T.getOff(esc(t.txt))}</li>`)});
+  legs.push(`<li>${T.walkDest(Math.round(op.legs[op.legs.length-1].to.d))}</li>`);
+  return `<div class="opt${k===0?' sel':''}" data-k="${k}"><div class="hd">${op.legs.map(l=>badge(l.r.num)).join(`<span>${T.arrow}</span>`)}<span style="font-size:12px;color:var(--mute)">${op.legs.length>1?T.oneChange:T.direct}</span><b>≈${mins(op.t)} ${T.min}</b></div><ul class="legs">${legs.join('')}</ul></div>`}).join('')+walkOnly;
+ const show=k=>{tripL.clearLayers();hiL.clearLayers();const op=top[k];const pts=[o];
+  op.legs.forEach((l,j)=>{const seg=sliceLine(l.r,l.from.pos,l.to.pos);
+   L.polyline([j?pts[pts.length-1]:o,l.from.pt],{color:'#555',weight:3,dashArray:'4 6'}).addTo(tripL);
+   L.polyline(seg,{color:'#fff',weight:12,opacity:.95}).addTo(tripL);L.polyline(seg,{color:l.r.col,weight:7}).addTo(tripL);
+   [l.from.pt,l.to.pt].forEach(p=>L.circleMarker(p,{radius:7,color:l.r.col,weight:3,fillColor:'#fff',fillOpacity:1}).addTo(tripL));pts.push(l.to.pt)});
+  L.polyline([pts[pts.length-1],d],{color:'#555',weight:3,dashArray:'4 6'}).addTo(tripL);
+  fit(L.latLngBounds([o,d,...op.legs.flatMap(l=>[l.from.pt,l.to.pt])]),40);
+  document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x.dataset.k==k))};
+ document.querySelectorAll('.opt[data-k]').forEach(x=>x.onclick=()=>show(+x.dataset.k));show(0)}
+}
+</script>
+</body>
+</html>
