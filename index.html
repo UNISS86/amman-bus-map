@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Amman Bus">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 /* VOICE: calm wayfinding — a station information board, not a brochure.
@@ -19,12 +19,9 @@
    PICTURE: the full network drawn large, every line in its own colour, stops pinned.
    COLOUR and TYPE: limestone white ground, ink, BRT lines bold; IBM Plex Sans + Plex Arabic.
    LAYOUT: map fills the screen; a side panel (Plan trip / Lines / Stops); stacks on phones. */
-:root{color-scheme:light dark;
- --bg:light-dark(#f6f4ef,#12151a);--panel:light-dark(#ffffff,#1a1e25);--ink:light-dark(#16181c,#eceae5);
- --mute:light-dark(#5d6168,#9aa0a8);--rule:light-dark(#e3e0d8,#2c313a);--soft:light-dark(#f1efe9,#222730);
- --road:light-dark(#d9d4c8,#2f353f);--road2:light-dark(#e6e2d8,#262b33);--label:light-dark(#8a857a,#6f7680);
- --accent:#c8102e;--focus:#1f6feb}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+ --bg:#f8f9fa;--panel:#ffffff;--ink:#202124;--mute:#5f6368;--rule:#e3e5e8;--soft:#f1f3f4;
+ --land:#f1f3f4;--label:#5f6368;--accent:#c8102e;--focus:#1a73e8}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif;overflow:hidden}
@@ -83,13 +80,13 @@ input[type=search]{width:100%;font-size:16px;padding:10px 12px;border:1px solid 
 .legs li::before{content:"";position:absolute;inset-inline-start:6px;top:9px;width:8px;height:8px;border-radius:50%;background:var(--mute)}
 .legs li.ride::before{background:var(--c);width:10px;height:10px;inset-inline-start:5px;top:8px}
 .mapwrap{position:relative}
-#map{position:absolute;inset:0;background:var(--bg)}
-.leaflet-container{font-family:inherit;background:var(--bg)}
+#map{position:absolute;inset:0;background:var(--land)}
+.leaflet-container{font-family:inherit;background:var(--land)}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--ink)}
 .leaflet-popup-content{margin:12px 14px;font-size:14px}
 .pop .bs{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
 .pop .bs .badge{cursor:pointer;border:0}
-.lbl{color:var(--label);font-size:11px;font-weight:600;white-space:nowrap;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg);pointer-events:none}
+.lbl{color:var(--label);font:500 11px Roboto,"IBM Plex Sans Arabic",sans-serif;white-space:nowrap;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff;pointer-events:none}
 .lbl>span{position:absolute;left:0;top:0;transform:translate(-50%,-50%) rotate(var(--a,0deg));white-space:nowrap}
 .lbl.hub>span{color:var(--ink);font-size:12.5px;font-weight:700;background:color-mix(in srgb,var(--bg) 75%,transparent);padding:0 3px;border-radius:3px}
 .lbl.gov>span{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600;opacity:.8}
@@ -102,6 +99,11 @@ html[dir=rtl] .lbl.neighbourhood>span{font-style:normal}
 .lbl.st>span{font-size:10.5px;font-weight:500;color:var(--label);letter-spacing:.01em}
 .lbl.st.k0>span{font-size:11.5px;font-weight:600}
 .locbtn{width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:var(--panel);color:var(--ink);border:0;cursor:pointer;font-size:18px}
+.satbtn{width:auto;padding:0 10px;gap:6px;font:600 12.5px Roboto,"IBM Plex Sans Arabic",sans-serif}
+.sat .leaflet-base-pane{display:none}.sat.leaflet-container{background:#1b1f1d}
+.sat .lbl{color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,0 0 4px rgba(0,0,0,.8)}
+.sat .lbl>span,.sat .lbl.city>span,.sat .lbl.town>span,.sat .lbl.suburb>span,.sat .lbl.quarter>span,.sat .lbl.village>span,.sat .lbl.neighbourhood>span,.sat .lbl.gov>span,.sat .lbl.poi>span,.sat .lbl.circ>span,.sat .lbl.st>span{color:#fff!important;opacity:1!important}
+.sat .lbl.hub>span{background:rgba(0,0,0,.45)}
 .locbtn.busy{animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.4}}
 .me{width:18px;height:18px;border-radius:50%;background:#1f6feb;border:3px solid #fff;box-shadow:0 0 0 2px rgba(31,111,235,.35),0 1px 4px rgba(0,0,0,.4)}
 .grab{display:none}
@@ -109,13 +111,18 @@ html[dir=rtl] .lbl.neighbourhood>span{font-style:normal}
 .lbl.circ.num>span{font-size:12.5px;opacity:1}
 .lbl.circ i{flex:none;width:10px;height:10px;border-radius:50%;border:2.5px solid var(--ink);background:var(--bg);box-sizing:border-box}
 .lbl.poi>span{font-size:11px;font-weight:600;color:var(--ink);opacity:.8}
-.pi{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);cursor:pointer}
+.pi{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35);cursor:pointer}
 .pi svg{width:14px;height:14px;fill:#fff}
 .pop .cat{display:inline-flex;gap:5px;align-items:center;font-size:12px;color:var(--mute);margin-top:2px}.pop .cat .pi{width:16px;height:16px;border-radius:4px;border:0;box-shadow:none}.pop .cat .pi svg{width:11px;height:11px}
-.dlg{position:absolute;z-index:900;left:50%;top:56px;transform:translateX(-50%);width:min(92%,400px);background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:14px 16px;font-size:14px;line-height:1.45;display:none}
+.dlg{position:absolute;z-index:1200;left:50%;top:56px;transform:translateX(-50%);width:min(92%,400px);background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:14px 16px;font-size:14px;line-height:1.45;display:none}
 .dlg p{margin:0 0 8px}.dlg ol.steps{margin:0 0 8px;padding-inline-start:20px}.dlg ol.steps li{margin:4px 0}.dlg{max-height:calc(100dvh - 120px);overflow:auto}.dlg .how{font-size:13px;color:var(--mute)}.dlg .row{margin-top:10px;flex-wrap:wrap}
 .arrow{color:var(--ink);font-size:14px;line-height:14px;text-align:center;pointer-events:none}
-.pin{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.abpin{width:30px;height:30px;border-radius:50%;border:3px solid #fff;color:#fff;font:700 15px/1 Roboto,system-ui,sans-serif;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.4);box-sizing:border-box}
+.abpin.a,.ab.a{background:#1e8e3e}.abpin.b,.ab.b{background:#d93025}
+.ab{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font:700 11px/1 Roboto,system-ui,sans-serif;font-style:normal;margin-inline-end:6px;vertical-align:middle}
+.stp{width:18px;height:18px;border-radius:5px;background:#1a73e8;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.45);display:grid;place-items:center;box-sizing:border-box;cursor:pointer}
+.stp.x{width:22px;height:22px;border-width:2px}.stp svg{width:72%;height:72%}
+.strip li .bs .ct{font-size:11.5px;color:var(--mute);align-self:center;margin-inline-end:2px}
 .toolbar{position:absolute;top:12px;right:12px;direction:ltr;z-index:500;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .toolbar .btn{background:var(--panel);box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .hint{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;z-index:500;background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:20px;font-size:14px;display:none;width:max-content;max-width:min(90vw,420px);text-align:center}
@@ -161,10 +168,10 @@ html[dir=rtl] body{font-family:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,
   <button role="tab" id="t-stops" aria-selected="false" data-p="stops" data-t="tStops"></button>
  </div>
  <section class="pane on" id="p-plan">
-  <div class="field"><label for="from" data-t="from"></label>
+  <div class="field"><label for="from"><i class="ab a">A</i><span data-t="from"></span></label>
    <div class="row"><input type="search" id="from" autocomplete="off"><button class="btn" id="pickFrom" data-t="mapBtn"></button></div>
    <div class="sug" id="sug-from"></div></div>
-  <div class="field"><label for="to" data-t="to"></label>
+  <div class="field"><label for="to"><i class="ab b">B</i><span data-t="to"></span></label>
    <div class="row"><input type="search" id="to" autocomplete="off"><button class="btn" id="pickTo" data-t="mapBtn"></button></div>
    <div class="sug" id="sug-to"></div></div>
   <div class="row"><button class="btn" id="swap" data-t="swap"></button><button class="btn" id="clear" data-t="clear"></button></div>
@@ -206,7 +213,7 @@ en:{title:'Amman Bus &amp; BRT network',sub:`${nAll-nBus} BRT lines · ${nBus} A
  findStop:'Find a stop',stopPh:'e.g. Sweileh, Dostour, رأس العين',busOn:'Hide Amman Bus lines',busOff:'Show Amman Bus lines',reset:'Whole network',
  lang:'عربي',mapLabel:'Network map',attr:'Lines: Amman Vision 2026 map · Stops, roads: © OpenStreetMap contributors',
  line:n=>`Line ${n}`,interchange:'Interchange · ',serving:'Lines serving this stop:',startHere:'Start here',goHere:'Go here',
- loopName:(f,v)=>`${f} loop via ${v}`,arrow:'→',both:'⇄',km:'km',min:'min',m:'m',start:'start',passes:t=>`passes ${t}`,terminus:'terminus',changeTo:'change to',
+ loopName:(f,v)=>`${f} loop via ${v}`,arrow:'→',both:'⇄',km:'km',min:'min',m:'m',start:'start',passes:t=>`passes ${t}`,terminus:'terminus',changeTo:'Also stops here (optional transfer):',
  back:'← All lines',brtLine:'BRT line',busLine:'Bus line',loop:'Loop',towards:'Towards',
  lineInfo:(k,m,c)=>`${k} end to end · ≈${m} min ride (estimate) · ${c} mapped stops`,
  fewStops:'Few stops on this line are mapped in OpenStreetMap yet — the bus still stops along the way; the grey “passes” rows show the areas it runs through.',
@@ -217,7 +224,7 @@ en:{title:'Amman Bus &amp; BRT network',sub:`${nAll-nBus} BRT lines · ${nBus} A
  none:m=>`No line runs within ${m} m of both points with at most one change. Try a point closer to a main road, or browse the Lines tab.`,
  ways:n=>`${n} way${n>1?'s':''} to go`,walkTo:(m,t)=>`Walk ${m} m to <b>${t}</b>`,changeWalk:(m,t)=>`Change: walk ${m} m to <b>${t}</b>`,
  ride:(b,t,mn,k,ns)=>`Ride ${b} towards <b>${t}</b> · ≈${mn} min, ${k}${ns?`, ${ns} mapped stop${ns>1?'s':''}`:''}`,getOff:t=>`Get off at <b>${t}</b>`,
- walkDest:m=>`Walk ${m} m to your destination`,oneChange:'1 change',direct:'direct',install:'Install app',iosHow:'In Safari, tap the Share button (the square with an arrow), then choose <b>Add to Home Screen</b>. The map then opens like an app, full screen, and works offline.',andHow:'Open your browser menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>.',locate:'Show my location',circleK:'Circle / roundabout',places:'Places',here:'You are here',hereNear:t=>`near ${t}`,startHereMe:'Start trip from here',locErr:'Couldn\'t get your location.',locFramed:'Your location is blocked here because this map is open inside Claude\'s page viewer, which never allows location (it doesn\'t even ask). Tap the map where you are instead, or open the map on its own web address to use GPS.',
+ walkDest:m=>`Walk ${m} m to your destination`,oneChange:'1 change',direct:'direct',install:'Install app',iosHow:'In Safari, tap the Share button (the square with an arrow), then choose <b>Add to Home Screen</b>. The map then opens like an app, full screen, and works offline.',andHow:'Open your browser menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>.',locate:'Show my location',satellite:'Satellite',mapView:'Map',satAttr:'Imagery © Esri, Maxar, Earthstar Geographics',satFramed:'Satellite photos can\'t load inside Claude\'s viewer. Open the map at its own web address to see them.',satErr:'Couldn\'t load satellite photos. Check your internet connection.',circleK:'Circle / roundabout',streetK:'Street',places:'Places',here:'You are here',hereNear:t=>`near ${t}`,startHereMe:'Start trip from here',locErr:'Couldn\'t get your location.',locFramed:'Your location is blocked here because this map is open inside Claude\'s page viewer, which never allows location (it doesn\'t even ask). Tap the map where you are instead, or open the map on its own web address to use GPS.',
  locDenied:'This map isn\'t allowed to use your location yet.',turnOn:'Turn on location',ifNothing:'Nothing popped up? Your phone is blocking it. Turn it on like this, then come back and tap Turn on location:',
  howIOS:['Open <b>Settings</b> → <b>Privacy &amp; Security</b> → <b>Location Services</b>, and make sure it is <b>on</b>.','On that same screen, scroll down to <b>Safari Websites</b> → choose <b>While Using the App</b>, and turn on <b>Precise Location</b>.','Go back to <b>Settings</b> → <b>Apps</b> → <b>Safari</b>, scroll to the bottom (Settings for Websites) → <b>Location</b> → choose <b>Ask</b> or <b>Allow</b>.'],
  howIOSapp:'Still blocked when you open the map from its Home Screen icon? That\'s a known iPhone issue. Open the map\'s address in Safari instead, tap ◎ and choose Allow. Then delete the Home Screen icon and add it again from Safari.',
@@ -231,7 +238,7 @@ ar:{title:'شبكة الباص السريع وباص عمّان',sub:`${nAll-nBu
  findStop:'ابحث عن موقف',stopPh:'مثلاً: صويلح، الدستور، رأس العين',busOn:'إخفاء خطوط باص عمّان',busOff:'إظهار خطوط باص عمّان',reset:'الشبكة كاملة',
  lang:'English',mapLabel:'خريطة الشبكة',attr:'الخطوط: خريطة رؤية عمّان 2026 · المواقف والطرق: © مساهمو OpenStreetMap',
  line:n=>`خط ${n}`,interchange:'نقطة تبديل · ',serving:'الخطوط التي تمر بهذا الموقف:',startHere:'ابدأ من هنا',goHere:'اذهب إلى هنا',
- loopName:(f,v)=>`${f} — خط دائري عبر ${v}`,arrow:'←',both:'⇄',km:'كم',min:'دقيقة',m:'م',start:'البداية',passes:t=>`يمر بـ ${t}`,terminus:'محطة نهائية',changeTo:'بدّل إلى',
+ loopName:(f,v)=>`${f} — خط دائري عبر ${v}`,arrow:'←',both:'⇄',km:'كم',min:'دقيقة',m:'م',start:'البداية',passes:t=>`يمر بـ ${t}`,terminus:'محطة نهائية',changeTo:'خطوط أخرى تقف هنا (تبديل اختياري):',
  back:'→ كل الخطوط',brtLine:'خط الباص السريع',busLine:'خط باص',loop:'دائري عبر',towards:'باتجاه',
  lineInfo:(k,m,c)=>`${k} من البداية للنهاية · ≈${m} دقيقة (تقديري) · ${c} مواقف على الخريطة`,
  fewStops:'قليل من مواقف هذا الخط موجود على OpenStreetMap حتى الآن — الباص يتوقف على طول الطريق؛ الأسطر الرمادية «يمر بـ» تبيّن المناطق التي يمر بها.',
@@ -242,7 +249,7 @@ ar:{title:'شبكة الباص السريع وباص عمّان',sub:`${nAll-nBu
  none:m=>`لا يوجد خط يمر ضمن ${m} م من النقطتين بتبديل واحد على الأكثر. جرّب نقطة أقرب إلى شارع رئيسي، أو تصفّح قائمة الخطوط.`,
  ways:n=>n===1?'خيار واحد للوصول':n===2?'خياران للوصول':`${n} خيارات للوصول`,walkTo:(m,t)=>`امشِ ${m} م إلى <b>${t}</b>`,changeWalk:(m,t)=>`تبديل: امشِ ${m} م إلى <b>${t}</b>`,
  ride:(b,t,mn,k,ns)=>`اركب ${b} باتجاه <b>${t}</b> · ≈${mn} دقيقة، ${k}${ns?`، ${ns} مواقف على الطريق`:''}`,getOff:t=>`انزل عند <b>${t}</b>`,
- walkDest:m=>`امشِ ${m} م إلى وجهتك`,oneChange:'تبديل واحد',direct:'مباشر',install:'ثبّت التطبيق',iosHow:'في Safari اضغط زر المشاركة (المربع مع السهم)، ثم اختر <b>إضافة إلى الشاشة الرئيسية</b>. ستفتح الخريطة بعدها كتطبيق بملء الشاشة وتعمل بدون إنترنت.',andHow:'افتح قائمة المتصفح (⋮) واختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.',locate:'اعرض موقعي',circleK:'دوار / ميدان',places:'معالم',here:'أنت هنا',hereNear:t=>`قرب ${t}`,startHereMe:'ابدأ الرحلة من هنا',locErr:'تعذّر تحديد موقعك.',locFramed:'الموقع محجوب هنا لأن الخريطة مفتوحة داخل عارض صفحات Claude، وهو لا يسمح بالموقع أبداً (ولا يطلب الإذن حتى). المس الخريطة في المكان الذي أنت فيه بدلاً من ذلك، أو افتح الخريطة على رابطها الخاص لاستخدام GPS.',
+ walkDest:m=>`امشِ ${m} م إلى وجهتك`,oneChange:'تبديل واحد',direct:'مباشر',install:'ثبّت التطبيق',iosHow:'في Safari اضغط زر المشاركة (المربع مع السهم)، ثم اختر <b>إضافة إلى الشاشة الرئيسية</b>. ستفتح الخريطة بعدها كتطبيق بملء الشاشة وتعمل بدون إنترنت.',andHow:'افتح قائمة المتصفح (⋮) واختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.',locate:'اعرض موقعي',satellite:'قمر صناعي',mapView:'خريطة',satAttr:'الصور © Esri, Maxar, Earthstar Geographics',satFramed:'لا يمكن تحميل صور القمر الصناعي داخل عارض Claude. افتح الخريطة على رابطها الخاص لرؤيتها.',satErr:'تعذّر تحميل صور القمر الصناعي. تحقق من اتصالك بالإنترنت.',circleK:'دوار / ميدان',streetK:'شارع',places:'معالم',here:'أنت هنا',hereNear:t=>`قرب ${t}`,startHereMe:'ابدأ الرحلة من هنا',locErr:'تعذّر تحديد موقعك.',locFramed:'الموقع محجوب هنا لأن الخريطة مفتوحة داخل عارض صفحات Claude، وهو لا يسمح بالموقع أبداً (ولا يطلب الإذن حتى). المس الخريطة في المكان الذي أنت فيه بدلاً من ذلك، أو افتح الخريطة على رابطها الخاص لاستخدام GPS.',
  locDenied:'لم يُسمح لهذه الخريطة باستخدام موقعك بعد.',turnOn:'شغّل الموقع',ifNothing:'لم يظهر أي طلب؟ هاتفك يمنعه. شغّله بهذه الطريقة ثم ارجع واضغط «شغّل الموقع»:',
  howIOS:['افتح <b>الإعدادات</b> ← <b>الخصوصية والأمن</b> ← <b>خدمات الموقع</b> وتأكد أنها <b>مفعّلة</b>.','في نفس الصفحة انزل إلى <b>مواقع Safari</b> ← اختر <b>أثناء استخدام التطبيق</b>، وفعّل <b>الموقع الدقيق</b>.','ارجع إلى <b>الإعدادات</b> ← <b>التطبيقات</b> ← <b>Safari</b>، انزل لآخر الصفحة (إعدادات مواقع الويب) ← <b>الموقع</b> ← اختر <b>اسأل</b> أو <b>سماح</b>.'],
  howIOSapp:'ما زال محجوباً عند فتح الخريطة من أيقونة الشاشة الرئيسية؟ هذه مشكلة معروفة في آيفون. افتح رابط الخريطة في Safari، واضغط ◎ واختر «سماح»، ثم احذف الأيقونة وأضفها مرة أخرى من Safari.',
@@ -291,22 +298,38 @@ function nameAt(r,pos){const s=stopNear(r,pos);return s?{txt:s.s.label,pos:s.pos
 // ---------- map ----------
 const map=L.map('map',{preferCanvas:true,zoomControl:true,attributionControl:true,minZoom:9,maxZoom:18}).setView([31.975,35.91],12);
 map.attributionControl.setPrefix(false).addAttribution(T.attr);
-const roadL=L.layerGroup().addTo(map);
+// ---------- base map, styled like Google Maps ----------
 const govL=L.layerGroup().addTo(map);
-D.gov.forEach(c=>L.polyline(c,{color:'#999',weight:1.5,dashArray:'6 5',interactive:false}).addTo(govL));
-D.roads.sort((a,b)=>b.k-a.k).forEach(rd=>L.polyline(rd.c,{color:'#ccc',weight:[4,3,2,1.3][rd.k],interactive:false}).addTo(roadL));
-function resolveRoads(){const tmp=document.createElement('i');document.body.appendChild(tmp);
- const get=v=>{tmp.style.color=`var(${v})`;return getComputedStyle(tmp).color};const c1=get('--road'),c2=get('--road2');tmp.remove();
- roadL.eachLayer(l=>l.setStyle({color:l.options.weight>=3?c1:c2}));const c3=get('--mute');govL.eachLayer(l=>l.setStyle({color:c3}))}
-resolveRoads();
+D.gov.forEach(c=>L.polyline(c,{color:'#9aa0a6',weight:1.5,dashArray:'6 5',interactive:false}).addTo(govL));
+map.createPane('base').style.zIndex=350;
+const baseR=L.canvas({padding:.3,pane:'base'});
+// fill and casing colours per road class: 0 motorway/trunk, 1 primary, 2 secondary, 3 tertiary, 4 side street
+const RC=[['#fdd663','#e8b33e'],['#fff1b8','#e5cd78'],['#ffffff','#d4d7db'],['#ffffff','#d9dcdf'],['#ffffff','#dfe1e4']];
+// width in px at zoom 10, 12, 14, 16, 18
+const RW=[[1.1,2.2,5,9,15],[.7,1.6,4.2,8,13],[.4,1.2,3.4,7,12],[0,.7,2.6,6,10],[0,0,1.3,4,8]];
+const rw=(k,z)=>{const t=RW[k],x=Math.max(0,Math.min(4,(z-10)/2)),i=Math.min(3,Math.floor(x));return t[i]+(t[i+1]-t[i])*(x-i)};
+function dec(str){const pts=[];let i=0,lat=0,lng=0;while(i<str.length){for(const which of [0,1]){let b,sh=0,r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);const d=r&1?~(r>>1):r>>1;if(which)lng+=d;else lat+=d}pts.push([lat/1e5,lng/1e5])}return pts}
+const casing=[],fill=[];let areasDrawn=false;
+function styleRoads(){const z=map.getZoom();
+ for(let k=0;k<5;k++){const w=rw(k,z);if(!fill[k])continue;
+  const show=w>.3;[casing[k],fill[k]].forEach(l=>show?l.addTo(map):l.remove());
+  if(show){fill[k].setStyle({weight:w});casing[k].setStyle({weight:z>=13?w+1.6:w+.8,opacity:z>=12?1:.6})}}}
+function drawBase(){const B=window.AMMAN_BASE;if(!B)return;
+ const AC={green:['#c8e6c9','#b7dcb8'],sport:['#d4eccf','#c1e0bb'],campus:['#ebe6f0','#ddd5e6'],water:['#aadaff','#8ec9f5']};
+ for(const c of ['campus','sport','green','water'])L.polygon(B.areas[c].map(e=>[dec(e)]),{renderer:baseR,stroke:true,weight:.6,color:AC[c][1],fillColor:AC[c][0],fillOpacity:1,interactive:false}).addTo(map).bringToBack();
+ for(let k=4;k>=0;k--)casing[k]=L.polyline(B.roads[k].map(dec),{renderer:baseR,color:RC[k][1],lineCap:'round',lineJoin:'round',interactive:false});
+ for(let k=4;k>=0;k--)fill[k]=L.polyline(B.roads[k].map(dec),{renderer:baseR,color:RC[k][0],lineCap:'round',lineJoin:'round',interactive:false});
+ // paint order: areas, all casings, then fills (side streets first)
+ for(let k=4;k>=0;k--)casing[k].addTo(map);for(let k=4;k>=0;k--)fill[k].addTo(map);
+ styleRoads()}
+map.on('zoomend',styleRoads);
+{const sc=document.createElement('script');sc.src='base.js';sc.onload=drawBase;document.body.appendChild(sc)}
 const lblL=L.layerGroup().addTo(map);
-matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',resolveRoads);
-new MutationObserver(resolveRoads).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 // labels: one list, placed greedily by priority so nothing overlaps; more appear as you zoom in
 const LT={hub:[1,0,99,12.5],city:[2,0,99,15],town:[3,10,99,12.5],suburb:[4,11,99,12.5],quarter:[5,12,99,11.5],neighbourhood:[6,13,99,11],village:[6,12,99,11.5]};
 const LBL=[...D.govl.map(g=>({ll:[g.lat,g.lng],t:AR?g.ar:g.en,c:'gov',p:0,z0:9,z1:12,fs:AR?15:13,w:AR?.55:.78})),
  ...D.labels.filter(l=>LT[l.t]).map(l=>{const [p,z0,z1,fs]=LT[l.t];return{ll:[l.lat,l.lng],t:nm(l.n),c:l.t,p,z0,z1,fs}}),
- ...D.streets.map(s=>({ll:[s.lat,s.lng],t:AR?s.ar:(s.en||s.ar),c:'st k'+s.k,p:7+s.k,z0:[13,14,14,15][s.k],z1:99,fs:s.k?10.5:11.5,a:s.a}))];
+ ...D.streets.map(s=>({ll:[s.lat,s.lng],t:AR?s.ar:(s.en||s.ar),c:'st k'+s.k,p:7+s.k,z0:[12,13,14,14,15][s.k],z1:99,fs:s.k?10.5:11.5,a:s.a}))];
 // landmark categories: colour, glyph, names
 const PC={gov:['#2b4c7e','M12 3 2 8v2h20V8zM4 11h3v7H4zm6.5 0h3v7h-3zM17 11h3v7h-3zM2 19h20v2H2z','Government','مبنى حكومي'],
  embassy:['#4a6fa5','M5 2h2v20H5zM8 3h11l-2.5 4L19 11H8z','Embassy','سفارة'],
@@ -357,10 +380,15 @@ function drawLines(){lineL.clearLayers();
   L.polyline(r.coords,{color:'#fff',weight:w+3,opacity:.9,interactive:false}).addTo(lineL);
   L.polyline(r.coords,{color:r.col,weight:w,opacity:.95}).addTo(lineL)
    .bindTooltip(`${T.line(r.num)}: ${esc(r.name)}`,{sticky:true}).on('click',()=>openLine(r.num,r.dir))})}
-function drawStops(){stopL.clearLayers();
+const BUSG='<svg viewBox="0 0 24 24"><path fill="#fff" d="M4 16c0 .88.39 1.67 1 2.22V20a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h8v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm9 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM18 11H6V6h12v5z"/></svg>';
+const stopIcon=(x,col)=>L.divIcon({className:'',html:`<div class="stp${x?' x':''}"${col?` style="background:${col}"`:''}>${BUSG}</div>`,iconSize:x?[21,21]:[18,18]});
+let stopBig=null;
+function drawStops(){stopL.clearLayers();stopBig=map.getZoom()>=13;
  S.filter(s=>showBus||s.routes.some(isBRT)).forEach(s=>{const rs=showBus?s.routes:s.routes.filter(isBRT),x=rs.length>1;
-  L.circleMarker([s.lat,s.lng],{radius:x?6:4.5,color:x?'#16181c':'#555',weight:x?2.5:1.5,fillColor:'#fff',fillOpacity:1})
+  (stopBig?L.marker([s.lat,s.lng],{icon:stopIcon(x),title:s.main,zIndexOffset:x?800:600})
+   :L.circleMarker([s.lat,s.lng],{radius:x?5:3.5,color:'#fff',weight:1.5,fillColor:x?'#202124':'#1a73e8',fillOpacity:1}))
    .bindPopup(()=>stopPopup(s)).addTo(stopL)})}
+map.on('zoomend',()=>{if((map.getZoom()>=13)!==stopBig)drawStops()});
 function stopPopup(s){const el=document.createElement('div');el.className='pop';
  el.innerHTML=`<b>${esc(s.main)}</b>${s.alt?`<div class="${AR?'':'ar'}" ${AR?'dir="ltr" style="text-align:right"':''}>${esc(s.alt)}</div>`:''}<div style="font-size:12px;color:var(--mute);margin-top:4px">${s.routes.length>1?T.interchange:''}${T.serving}</div><div class="bs">${s.routes.map(n=>badge(n,'button')).join('')}</div>
  <div class="row" style="margin-top:8px"><button class="btn" data-a="from">${T.startHere}</button><button class="btn" data-a="to">${T.goHere}</button></div>`;
@@ -409,6 +437,18 @@ const Loc=L.Control.extend({options:{position:'topleft'},onAdd(){const b=L.DomUt
  b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>';
  b.title=T.locate;b.setAttribute('aria-label',T.locate);L.DomEvent.disableClickPropagation(b);b.onclick=locate;return b}});
 new Loc().addTo(map);
+// ---------- satellite view (Esri World Imagery; needs the map's own web address, Claude's viewer blocks outside images) ----------
+let satL=null,satOn=false;
+const SATI='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/></svg>';
+const Sat=L.Control.extend({options:{position:'topleft'},onAdd(){const b=L.DomUtil.create('button','locbtn satbtn leaflet-bar');
+ b.innerHTML=SATI+`<span>${T.satellite}</span>`;b.title=T.satellite;L.DomEvent.disableClickPropagation(b);b.onclick=()=>setSat(!satOn);return b}});
+new Sat().addTo(map);
+function setSat(on){satOn=on;const b=document.querySelector('.satbtn');
+ if(on){if(!satL){satL=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18,maxZoom:19,attribution:T.satAttr});
+   let bad=0;satL.on('tileerror',()=>{if(++bad===3&&satOn){setSat(false);msgDialog(framed?T.satFramed:T.satErr)}}).on('tileload',()=>{bad=-1e9})}
+  satL.addTo(map)}else if(satL)map.removeLayer(satL);
+ map.getContainer().classList.toggle('sat',on);
+ b.querySelector('span').textContent=on?T.mapView:T.satellite;b.title=on?T.mapView:T.satellite}
 const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 function showMe(ll,acc){
   if(meM){map.removeLayer(meM);meC&&map.removeLayer(meC);meC=null}
@@ -420,6 +460,8 @@ function showMe(ll,acc){
   meM.bindPopup(el);center(ll,16);meM.openPopup()}
 const ANDROID=/android/i.test(navigator.userAgent),IOS=!ANDROID&&(/iphone|ipad|ipod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1));
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function msgDialog(msg){const d=$('#dlg');d.innerHTML=`<p><b>${msg}</b></p><div class="row"><button class="btn primary" data-k="x">${T.close}</button></div>`;
+  d.style.display='block';d.querySelector('.btn').focus();d.onclick=e=>{if(e.target.closest('[data-k]'))d.style.display='none'}}
 function locDialog(msg,how,retry){const d=$('#dlg');
   d.innerHTML=`<p><b>${msg}</b></p>${how||''}<div class="row">${retry?`<button class="btn primary" data-k="on">${T.turnOn}</button>`:''}<button class="btn${retry?'':' primary'}" data-k="tap">${T.tapMe}</button><button class="btn" data-k="x">${T.close}</button></div>`;
   d.style.display='block';d.querySelector('.btn').focus();
@@ -461,7 +503,7 @@ function openLine(n,dir){tab('lines');const rs=R.filter(r=>r.num===n).sort((a,b)
  hiL.clearLayers();tripL.clearLayers();
  L.polyline(r.coords,{color:'#fff',weight:12,opacity:.9,interactive:false}).addTo(hiL);
  L.polyline(r.coords,{color:r.col,weight:8,interactive:false}).addTo(hiL);arrows(r,hiL);
- r.stops.forEach(([p,si])=>{const s=S[si];L.circleMarker([s.lat,s.lng],{radius:7,color:r.col,weight:3,fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(s.label)).bindPopup(()=>stopPopup(s)).addTo(hiL)});
+ r.stops.forEach(([p,si])=>{const s=S[si];L.marker([s.lat,s.lng],{icon:stopIcon(s.routes.length>1,r.col),zIndexOffset:900}).bindTooltip(esc(s.label)).bindPopup(()=>stopPopup(s)).addTo(hiL)});
  [['A',r.coords[0]],['B',r.coords[r.coords.length-1]]].forEach(([t,c])=>L.marker(c,{icon:L.divIcon({className:'',html:`<div class="badge${r.brt?' brt':''}" style="background:${r.col};box-shadow:0 0 0 2px #fff">${t==='A'?r.num:'■'}</div>`,iconSize:[34,24],iconAnchor:[17,12]})}).addTo(hiL));
  fit(L.latLngBounds(r.coords),30);sheet('half');
  const items=[{pos:0,k:'end',t:r.from},...r.stops.map(([p,si])=>({pos:p,k:'st',s:S[si]})),...r.via.filter(([p])=>p>300&&p<r.len-300).map(([p,n])=>({pos:p,k:'via',t:n})),{pos:r.len,k:'end',t:r.loop?r.from:r.to}].sort((a,b)=>a.pos-b.pos);
@@ -469,7 +511,7 @@ function openLine(n,dir){tab('lines');const rs=R.filter(r=>r.num===n).sort((a,b)
   if(it.k==='via')return `<li class="via">${esc(T.passes(nm(it.t)))}</li>`;
   if(it.k==='end')return `<li class="st x">${tm}<b>${esc(AR?nm(it.t):it.t)}</b><br><small style="color:var(--mute)">${T.terminus}</small></li>`;
   const others=it.s.routes.filter(x=>x!==n);
-  return `<li class="st${others.length?' x':''}">${tm}<button class="nm" data-s="${it.s.i}">${esc(it.s.label)}</button>${others.length?`<div class="bs">${T.changeTo} ${others.map(x=>badge(x,'button')).join('')}</div>`:''}</li>`}).join('');
+  return `<li class="st${others.length?' x':''}">${tm}<button class="nm" data-s="${it.s.i}">${esc(it.s.label)}</button>${others.length?`<div class="bs"><span class="ct">${T.changeTo}</span> ${others.map(x=>badge(x,'button')).join('')}</div>`:''}</li>`}).join('');
  $('#lineDetail').innerHTML=`<div class="detail"><button class="btn" id="back">${T.back}</button>
   <h2>${badge(n)} ${r.brt?T.brtLine:T.busLine} ${n}</h2>
   <div class="dirs">${rs.map(x=>`<button class="btn${x.dir===r.dir?' primary':''}" data-dir="${x.dir}">${x.loop?T.loop:T.towards} ${esc(nm(x.loop?x.loop:x.to))}</button>`).join('')}</div>
@@ -484,25 +526,74 @@ function openLine(n,dir){tab('lines');const rs=R.filter(r=>r.num===n).sort((a,b)
 
 // ---------- stops ----------
 const srch=s=>[s.en,s.ar,s.arn].filter(Boolean).join(' ').toLowerCase();
+// ---------- search: understands English, Arabic and Arabizi spellings ("dowwar alwaha" = دوار الواحة = Al-Waha Circle) ----------
+const SYN={};
+[['CIRCLE','circle circ roundabout rbt dowar dowwar dawar dawwar duwar duwwar douar dwar dwwar doar dawaar dowaar دوار ميدان square sq midan maidan meidan saha sa7a ساحه'],
+ ['1','1st first awwal awal awel oula ula الاول اول'],['2','2nd second thani tani 2ani الثاني ثاني'],['3','3rd third thaleth thalith talet 3rd تالت الثالث ثالث'],
+ ['4','4th fourth rabe3 rabea rabi3 rabe الرابع رابع'],['5','5th fifth khames khamees 5ames الخامس'],['6','6th sixth sades sadis sades السادس سادس'],
+ ['7','7th seventh sabe3 sabea sabi3 sabe السابع سابع'],['8','8th eighth thamen thamin tamen 8th الثامن ثامن'],
+ ['HOSP','hospital hosp mustashfa mostashfa mustashfa mstshfa مستشفى مستشفي'],['MALL','mall mol mool مول'],['HOTEL','hotel fondo2 fondoq funduq fundu2 فندق'],
+ ['ST','street st str shari3 share3 sharea shari shareh شارع'],['UNI','university uni univ jam3a jamia jame3a jamiaa جامعه'],['MIN','ministry wizara wazara wizarat وزاره'],
+ ['EMB','embassy safara sifara سفاره'],['MOSQ','mosque masjid masjed jame3 jami مسجد جامع'],['CHURCH','church kanisa kanise كنيسه'],
+ ['PARK','park garden hadeeqa hadiqa hadika 7adee2a حديقه منتزه'],['JBL','jabal jebel jbl jabl جبل'],['UMM','um umm om ام'],['ABU','abu abou abo ابو'],
+ ['TERM','terminal station complex mujamma mujama3 mojamma mojama3 mahatta ma7atta mhatta مجمع محطه'],['MUS','museum mat7af mathaf متحف'],['SCHOOL','school madrasa madraseh مدرسه'],
+ ['AIR','airport matar mataar مطار'],['DOWN','downtown balad wasat البلد وسط'],['STOP','stop bus موقف']]
+ .forEach(([c,w])=>w.split(' ').forEach(x=>SYN[x]=c));
+const CATSYN={hospital:'HOSP',mall:'MALL',hotel:'HOTEL',uni:'UNI',embassy:'EMB',park:'PARK',museum:'MUS',gov:'MIN'};
+const arN=t=>t.replace(/[ً-ْـٰ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+const AMAP={ا:'',ب:'b',ت:'t',ث:'t',ج:'j',ح:'h',خ:'k',د:'d',ذ:'d',ر:'r',ز:'z',س:'s',ش:'S',ص:'s',ض:'d',ط:'t',ظ:'z',ع:'',غ:'k',ف:'f',ق:'k',ك:'k',ل:'l',م:'m',ن:'n',ه:'h',و:'',ي:'',ء:''};
+function skel(w){ // consonant skeleton shared by Arabic and Latin spellings
+ if(/[؀-ۿ]/.test(w)){let o='';for(const ch of w)o+=AMAP[ch]??'';return o.replace(/(.)\1+/g,'$1')}
+ return w.replace(/sh|ch/g,'S').replace(/kh|gh/g,'k').replace(/th/g,'t').replace(/dh/g,'d').replace(/ph/g,'f').replace(/ou|oo/g,'u')
+  .replace(/7/g,'h').replace(/5/g,'k').replace(/6/g,'t').replace(/9/g,'s').replace(/[2-38]/g,'').replace(/[qgc]/g,'k').replace(/x/g,'ks').replace(/v/g,'f').replace(/p/g,'b')
+  .replace(/[aeiouwy'`’-]/g,'').replace(/(.)\1+/g,'$1')}
+function toks(str){
+ const t=arN(String(str||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')).replace(/[()\/.,·:;!?"“”«»|]+/g,' ').replace(/([a-z])['’`]([a-z])/g,'$1$2').split(/[\s\-_]+/).filter(Boolean);
+ const out=[];
+ for(let w of t){
+  if(/^\d+$/.test(w)){out.push({c:SYN[w]||null,n:w});continue}
+  if(SYN[w]){out.push({c:SYN[w]});continue}
+  if(/^ال./.test(w)&&w.length>3){const r=w.slice(2);if(SYN[r]){out.push({c:SYN[r]});continue}w=r}
+  else if(/^(al|el|il)[a-z]{3,}/.test(w)){const r=w.slice(2);if(SYN[r]){out.push({c:SYN[r]});continue}w=r}
+  if(w==='al'||w==='el'||w==='ال'||w==='the'||w==='of'||w==='near')continue;
+  const k=skel(w);if(k)out.push({k,w})}
+ return out}
+function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=[...Array(b.length+1).keys()];
+ for(let i=1;i<=a.length;i++){const c=[i];let m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));m=Math.min(m,c[j])}if(m>max)return max+1;p=c}return p[b.length]}
+function indexEntry(e,names,cat){e.T=names.flatMap(toks);e.C=new Set(e.T.filter(t=>t.c).map(t=>t.c));if(cat)e.C.add(cat);e.raw=arN(names.join(' ').toLowerCase());return e}
+function score(e,Q,rawq){let s=0;
+ for(const q of Q){let best=0;
+  if(q.c){if(e.C.has(q.c))best=3;else if(q.n&&e.T.some(t=>t.n===q.n))best=3;else return 0}
+  else for(const t of e.T){if(!t.k)continue;
+   if(t.k===q.k)best=Math.max(best,3);else if(q.k.length>=2&&t.k.startsWith(q.k))best=Math.max(best,2.2);
+   else if(q.k.length>=3){const d=lev(q.k,t.k.slice(0,q.k.length+1),q.k.length>=6?2:1);if(d<=(q.k.length>=6?2:1))best=Math.max(best,1.3)}}
+  if(!best)return 0;s+=best}
+ if(rawq.length>=2&&e.raw.includes(rawq))s+=2;return s}
+function search(list,text,n=12){const Q=toks(text),rawq=arN(text.trim().toLowerCase());if(!Q.length)return[];
+ return list.map(e=>({e,s:score(e,Q,rawq)})).filter(x=>x.s>0).sort((a,b)=>b.s+b.e.h-(a.s+a.e.h)||a.e.n.length-b.e.n.length).slice(0,n).map(x=>x.e)}
 function renderStops(q=''){q=q.trim().toLowerCase();
- const list=S.filter(s=>!q||srch(s).includes(q)||s.routes.some(n=>String(n)===q)).sort((a,b)=>b.routes.some(isBRT)-a.routes.some(isBRT)||b.routes.length-a.routes.length||String(a.label).localeCompare(b.label,LANG));
+ const list=(q?[...new Set([...S.filter(s=>s.routes.some(n=>String(n)===q)),...search(SI,q,200).map(e=>e.s)])]:[...S]).sort((a,b)=>b.routes.some(isBRT)-a.routes.some(isBRT)||b.routes.length-a.routes.length||String(a.label).localeCompare(b.label,LANG));
  $('#stopList').innerHTML=list.length?list.map(s=>`<button class="line" data-s="${s.i}"><span class="t">${esc(s.main)}${s.alt?`<br><span style="color:var(--mute);font-size:13px" ${AR?'dir="ltr"':'class="ar"'}>${esc(s.alt)}</span>`:''}</span><span style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:45%">${s.routes.map(n=>badge(n)).join('')}</span></button>`).join(''):`<p class="empty">${T.noStop}</p>`}
+const SI=S.map(s=>indexEntry({s,n:s.label,h:0},[s.en,s.ar,s.arn]));
 renderStops();$('#stopq').oninput=e=>renderStops(e.target.value);
 $('#stopList').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=S[+b.dataset.s];center([s.lat,s.lng],16);sheet('peek');L.popup().setLatLng([s.lat,s.lng]).setContent(stopPopup(s)).openOn(map);};
 
 // ---------- trip planner ----------
 const P={from:null,to:null},pins={};
-const places=[...S.map(s=>({n:s.label,q:srch(s),ll:[s.lat,s.lng],k:T.stopK(s.routes.join(', ')),h:0})),...D.labels.map(l=>({n:nm(l.n),q:(l.n+' '+(D.arn[l.n]||'')).toLowerCase(),ll:[l.lat,l.lng],k:l.t==='hub'?T.hubK:T.areaK,h:l.t==='hub'?1:0})),
- ...D.circles.map(c=>({n:AR?c.ar:c.en,q:(c.ar+' '+c.en).toLowerCase(),ll:[c.lat,c.lng],k:T.circleK,h:c.n?1:.5})),
- ...PO.map(p=>({n:p.t,q:(p.ar+' '+p.en).toLowerCase(),ll:p.ll,k:PC[p.c][AR?3:2],h:p.m?.4:0}))].sort((a,b)=>b.h-a.h);
+const streetSeen=new Set();
+const places=[...S.map(s=>indexEntry({n:s.label,ll:[s.lat,s.lng],k:T.stopK(s.routes.join(', ')),h:.3},[s.en,s.ar,s.arn],'STOP')),
+ ...D.labels.map(l=>indexEntry({n:nm(l.n),ll:[l.lat,l.lng],k:l.t==='hub'?T.hubK:T.areaK,h:l.t==='hub'?1.5:l.t==='city'||l.t==='town'||l.t==='suburb'?.6:.2},[l.n,D.arn[l.n]],l.t==='hub'?'TERM':null)),
+ ...D.circles.map(c=>indexEntry({n:AR?c.ar:c.en,ll:[c.lat,c.lng],k:T.circleK,h:c.n?1.2:.8},[c.ar,c.en],'CIRCLE')),
+ ...PO.map(p=>indexEntry({n:p.t,ll:p.ll,k:PC[p.c][AR?3:2],h:p.m?.6:.1},[p.ar,p.en],CATSYN[p.c])),
+ ...D.streets.filter(st=>{const k=st.en||st.ar;if(streetSeen.has(k))return false;streetSeen.add(k);return true}).map(st=>indexEntry({n:AR?st.ar:(st.en||st.ar),ll:[st.lat,st.lng],k:T.streetK,h:0},[st.en,st.ar],'ST'))];
 function setPoint(which,ll,name){P[which]={ll,name};$('#'+which).value=name;
  if(pins[which])map.removeLayer(pins[which]);
- pins[which]=L.marker(ll,{icon:L.divIcon({className:'',html:`<div class="pin" style="background:${which==='from'?'#1f9d55':'#c8102e'}"></div>`,iconSize:[26,26],iconAnchor:[13,26]})}).addTo(map);
+ pins[which]=L.marker(ll,{icon:L.divIcon({className:'',html:`<div class="abpin ${which==='from'?'a':'b'}">${which==='from'?'A':'B'}</div>`,iconSize:[30,30],iconAnchor:[15,15]}),zIndexOffset:3000,title:T[which]}).addTo(map);
  if(!(P.from&&P.to))center(ll,Math.max(map.getZoom(),15));
  plan()}
 ['from','to'].forEach(w=>{const inp=$('#'+w),box=$('#sug-'+w);
  inp.addEventListener('input',()=>{const q=inp.value.trim().toLowerCase();if(q.length<2){box.style.display='none';return}
-  const m=places.filter(p=>p.q.includes(q)).slice(0,12);
+  const m=search(places,inp.value);
   box.innerHTML=m.map(p=>`<button data-i="${places.indexOf(p)}">${esc(p.n)}<small>${esc(p.k)}</small></button>`).join('')||`<div class="empty" style="padding:10px">${T.noMatch}</div>`;box.style.display='block'});
  box.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=places[+b.dataset.i];box.style.display='none';setPoint(w,p.ll,p.n)});
  inp.addEventListener('blur',()=>setTimeout(()=>box.style.display='none',200))});
