@@ -66,6 +66,19 @@ input[type=search]{width:100%;font-size:16px;padding:10px 12px;border:1px solid 
 .strip li:first-child::before{top:50%}.strip li:last-child::before{bottom:50%}
 .strip li.st::after{content:"";position:absolute;inset-inline-start:6px;top:50%;margin-top:-8px;width:15px;height:15px;border-radius:50%;background:var(--panel);border:3px solid var(--c);box-sizing:border-box}
 .strip li.x::after{border-color:var(--ink);width:17px;height:17px;inset-inline-start:5px;margin-top:-9px}
+.lnav{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.lnav .btn{min-width:42px;height:36px;padding:0 10px;font-size:18px;line-height:1}.lnav .btn:disabled{opacity:.3;cursor:default}
+.lnav span{font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
+.strip li.cur{background:color-mix(in srgb,var(--c) 14%,transparent);border-radius:8px}
+.seg{display:flex;background:var(--soft);border-radius:10px;padding:3px;margin:0 0 10px}
+.seg button{flex:1;border:0;background:none;padding:8px;border-radius:8px;font:inherit;font-size:13.5px;font-weight:600;color:var(--mute);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+details.bl{border-bottom:1px solid var(--rule);border-inline-start:4px solid var(--c);padding-inline-start:8px;margin:0 0 6px}
+details.bl summary{display:flex;gap:8px;align-items:center;padding:10px 2px;cursor:pointer;list-style:none}
+details.bl summary::-webkit-details-marker{display:none}
+details.bl summary .t{flex:1;font-size:14px}details.bl summary small{color:var(--mute);font-size:12px;white-space:nowrap}
+details.bl summary::after{content:"▾";color:var(--mute);transition:transform .15s}details.bl[open] summary::after{transform:rotate(180deg)}
+.strip.mini{margin:0 0 8px}.strip.mini li{padding-top:5px;padding-bottom:5px}
 .strip li.via{color:var(--mute);font-size:12px;font-style:italic}
 .strip li .tm{float:inline-end;color:var(--mute);font-size:12px;white-space:nowrap;margin-inline-start:8px}
 .strip li .bs{display:flex;gap:3px;flex-wrap:wrap;margin-top:3px}
@@ -183,6 +196,7 @@ html[dir=rtl] body{font-family:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,
   <div id="lineList"></div>
  </section>
  <section class="pane" id="p-stops">
+  <div class="seg"><button data-m="all" aria-pressed="true" data-t="byStop"></button><button data-m="line" aria-pressed="false" data-t="byLine"></button></div>
   <div class="field"><label for="stopq" data-t="findStop"></label><input type="search" id="stopq" autocomplete="off"></div>
   <div id="stopList"></div>
  </section>
@@ -224,7 +238,7 @@ en:{title:'Amman Bus &amp; BRT network',sub:`${nAll-nBus} BRT lines · ${nBus} A
  none:m=>`No line runs within ${m} m of both points with at most one change. Try a point closer to a main road, or browse the Lines tab.`,
  ways:n=>`${n} way${n>1?'s':''} to go`,walkTo:(m,t)=>`Walk ${m} m to <b>${t}</b>`,changeWalk:(m,t)=>`Change: walk ${m} m to <b>${t}</b>`,
  ride:(b,t,mn,k,ns)=>`Ride ${b} towards <b>${t}</b> · ≈${mn} min, ${k}${ns?`, ${ns} mapped stop${ns>1?'s':''}`:''}`,getOff:t=>`Get off at <b>${t}</b>`,
- walkDest:m=>`Walk ${m} m to your destination`,oneChange:'1 change',direct:'direct',install:'Install app',iosHow:'In Safari, tap the Share button (the square with an arrow), then choose <b>Add to Home Screen</b>. The map then opens like an app, full screen, and works offline.',andHow:'Open your browser menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>.',locate:'Show my location',satellite:'Satellite',mapView:'Map',satAttr:'Imagery © Esri, Maxar, Earthstar Geographics',satFramed:'Satellite photos can\'t load inside Claude\'s viewer. Open the map at its own web address to see them.',satErr:'Couldn\'t load satellite photos. Check your internet connection.',circleK:'Circle / roundabout',streetK:'Street',places:'Places',here:'You are here',hereNear:t=>`near ${t}`,startHereMe:'Start trip from here',locErr:'Couldn\'t get your location.',locFramed:'Your location is blocked here because this map is open inside Claude\'s page viewer, which never allows location (it doesn\'t even ask). Tap the map where you are instead, or open the map on its own web address to use GPS.',
+ walkDest:m=>`Walk ${m} m to your destination`,oneChange:'1 change',direct:'direct',install:'Install app',iosHow:'In Safari, tap the Share button (the square with an arrow), then choose <b>Add to Home Screen</b>. The map then opens like an app, full screen, and works offline.',andHow:'Open your browser menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>.',locate:'Show my location',byStop:'All stops',byLine:'Stops by bus line',prevStop:'Previous stop',nextStop:'Next stop',stopOf:(a,b)=>`Stop ${a} of ${b}`,nStops:n=>`${n} stops`,satellite:'Satellite',mapView:'Map',satAttr:'Imagery © Esri, Maxar, Earthstar Geographics',satFramed:'Satellite photos can\'t load inside Claude\'s viewer. Open the map at its own web address to see them.',satErr:'Couldn\'t load satellite photos. Check your internet connection.',circleK:'Circle / roundabout',streetK:'Street',places:'Places',here:'You are here',hereNear:t=>`near ${t}`,startHereMe:'Start trip from here',locErr:'Couldn\'t get your location.',locFramed:'Your location is blocked here because this map is open inside Claude\'s page viewer, which never allows location (it doesn\'t even ask). Tap the map where you are instead, or open the map on its own web address to use GPS.',
  locDenied:'This map isn\'t allowed to use your location yet.',turnOn:'Turn on location',ifNothing:'Nothing popped up? Your phone is blocking it. Turn it on like this, then come back and tap Turn on location:',
  howIOS:['Open <b>Settings</b> → <b>Privacy &amp; Security</b> → <b>Location Services</b>, and make sure it is <b>on</b>.','On that same screen, scroll down to <b>Safari Websites</b> → choose <b>While Using the App</b>, and turn on <b>Precise Location</b>.','Go back to <b>Settings</b> → <b>Apps</b> → <b>Safari</b>, scroll to the bottom (Settings for Websites) → <b>Location</b> → choose <b>Ask</b> or <b>Allow</b>.'],
  howIOSapp:'Still blocked when you open the map from its Home Screen icon? That\'s a known iPhone issue. Open the map\'s address in Safari instead, tap ◎ and choose Allow. Then delete the Home Screen icon and add it again from Safari.',
@@ -249,7 +263,7 @@ ar:{title:'شبكة الباص السريع وباص عمّان',sub:`${nAll-nBu
  none:m=>`لا يوجد خط يمر ضمن ${m} م من النقطتين بتبديل واحد على الأكثر. جرّب نقطة أقرب إلى شارع رئيسي، أو تصفّح قائمة الخطوط.`,
  ways:n=>n===1?'خيار واحد للوصول':n===2?'خياران للوصول':`${n} خيارات للوصول`,walkTo:(m,t)=>`امشِ ${m} م إلى <b>${t}</b>`,changeWalk:(m,t)=>`تبديل: امشِ ${m} م إلى <b>${t}</b>`,
  ride:(b,t,mn,k,ns)=>`اركب ${b} باتجاه <b>${t}</b> · ≈${mn} دقيقة، ${k}${ns?`، ${ns} مواقف على الطريق`:''}`,getOff:t=>`انزل عند <b>${t}</b>`,
- walkDest:m=>`امشِ ${m} م إلى وجهتك`,oneChange:'تبديل واحد',direct:'مباشر',install:'ثبّت التطبيق',iosHow:'في Safari اضغط زر المشاركة (المربع مع السهم)، ثم اختر <b>إضافة إلى الشاشة الرئيسية</b>. ستفتح الخريطة بعدها كتطبيق بملء الشاشة وتعمل بدون إنترنت.',andHow:'افتح قائمة المتصفح (⋮) واختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.',locate:'اعرض موقعي',satellite:'قمر صناعي',mapView:'خريطة',satAttr:'الصور © Esri, Maxar, Earthstar Geographics',satFramed:'لا يمكن تحميل صور القمر الصناعي داخل عارض Claude. افتح الخريطة على رابطها الخاص لرؤيتها.',satErr:'تعذّر تحميل صور القمر الصناعي. تحقق من اتصالك بالإنترنت.',circleK:'دوار / ميدان',streetK:'شارع',places:'معالم',here:'أنت هنا',hereNear:t=>`قرب ${t}`,startHereMe:'ابدأ الرحلة من هنا',locErr:'تعذّر تحديد موقعك.',locFramed:'الموقع محجوب هنا لأن الخريطة مفتوحة داخل عارض صفحات Claude، وهو لا يسمح بالموقع أبداً (ولا يطلب الإذن حتى). المس الخريطة في المكان الذي أنت فيه بدلاً من ذلك، أو افتح الخريطة على رابطها الخاص لاستخدام GPS.',
+ walkDest:m=>`امشِ ${m} م إلى وجهتك`,oneChange:'تبديل واحد',direct:'مباشر',install:'ثبّت التطبيق',iosHow:'في Safari اضغط زر المشاركة (المربع مع السهم)، ثم اختر <b>إضافة إلى الشاشة الرئيسية</b>. ستفتح الخريطة بعدها كتطبيق بملء الشاشة وتعمل بدون إنترنت.',andHow:'افتح قائمة المتصفح (⋮) واختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.',locate:'اعرض موقعي',byStop:'كل المواقف',byLine:'المواقف حسب الخط',prevStop:'الموقف السابق',nextStop:'الموقف التالي',stopOf:(a,b)=>`الموقف ${a} من ${b}`,nStops:n=>`${n} مواقف`,satellite:'قمر صناعي',mapView:'خريطة',satAttr:'الصور © Esri, Maxar, Earthstar Geographics',satFramed:'لا يمكن تحميل صور القمر الصناعي داخل عارض Claude. افتح الخريطة على رابطها الخاص لرؤيتها.',satErr:'تعذّر تحميل صور القمر الصناعي. تحقق من اتصالك بالإنترنت.',circleK:'دوار / ميدان',streetK:'شارع',places:'معالم',here:'أنت هنا',hereNear:t=>`قرب ${t}`,startHereMe:'ابدأ الرحلة من هنا',locErr:'تعذّر تحديد موقعك.',locFramed:'الموقع محجوب هنا لأن الخريطة مفتوحة داخل عارض صفحات Claude، وهو لا يسمح بالموقع أبداً (ولا يطلب الإذن حتى). المس الخريطة في المكان الذي أنت فيه بدلاً من ذلك، أو افتح الخريطة على رابطها الخاص لاستخدام GPS.',
  locDenied:'لم يُسمح لهذه الخريطة باستخدام موقعك بعد.',turnOn:'شغّل الموقع',ifNothing:'لم يظهر أي طلب؟ هاتفك يمنعه. شغّله بهذه الطريقة ثم ارجع واضغط «شغّل الموقع»:',
  howIOS:['افتح <b>الإعدادات</b> ← <b>الخصوصية والأمن</b> ← <b>خدمات الموقع</b> وتأكد أنها <b>مفعّلة</b>.','في نفس الصفحة انزل إلى <b>مواقع Safari</b> ← اختر <b>أثناء استخدام التطبيق</b>، وفعّل <b>الموقع الدقيق</b>.','ارجع إلى <b>الإعدادات</b> ← <b>التطبيقات</b> ← <b>Safari</b>، انزل لآخر الصفحة (إعدادات مواقع الويب) ← <b>الموقع</b> ← اختر <b>اسأل</b> أو <b>سماح</b>.'],
  howIOSapp:'ما زال محجوباً عند فتح الخريطة من أيقونة الشاشة الرئيسية؟ هذه مشكلة معروفة في آيفون. افتح رابط الخريطة في Safari، واضغط ◎ واختر «سماح»، ثم احذف الأيقونة وأضفها مرة أخرى من Safari.',
@@ -399,7 +413,7 @@ function setBus(on){showBus=on;$('#busToggle').textContent=on?T.busOn:T.busOff;$
 setBus(false);
 // keep things visible above the mobile sheet
 const mob=()=>innerWidth<760;
-const sheetPx=()=>mob()?$('aside').getBoundingClientRect().height:0;
+const sheetPx=()=>{if(!mob())return 0;try{return shH(shState)}catch(e){return $('aside').getBoundingClientRect().height}};
 const pad=(p=24)=>({paddingTopLeft:[p,p+(mob()?44:0)],paddingBottomRight:[p,p+sheetPx()]});
 const fit=(b,p,now)=>map.fitBounds(b,{...pad(p),animate:!now});
 const center=(ll,z)=>{map.setView(ll,z,{animate:false});if(mob())map.panBy([0,sheetPx()/2],{animate:false})};
@@ -499,19 +513,29 @@ function lineRow(n){const rs=R.filter(r=>r.num===n).sort((a,b)=>a.dir-b.dir),r=r
 $('#lineList').innerHTML=`<div class="grp">${T.grpBRT}</div>${nums.filter(isBRT).map(lineRow).join('')}
  <details class="bus"><summary>${T.grpBus} <small>${T.grpBusSub}</small></summary><div class="in">${nums.filter(n=>!isBRT(n)).map(lineRow).join('')}</div></details>`;
 $('#lineList').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)openLine(+b.dataset.n,0)});
-function openLine(n,dir){tab('lines');const rs=R.filter(r=>r.num===n).sort((a,b)=>a.dir-b.dir);const r=rs.find(x=>x.dir===dir)||rs[0];
- hiL.clearLayers();tripL.clearLayers();
+// highlight one line on the map; its stops open with previous/next arrows
+let hiR=null;
+function hiLine(r){if(hiR===r&&hiL.getLayers().length)return;hiR=r;hiL.clearLayers();tripL.clearLayers();
  L.polyline(r.coords,{color:'#fff',weight:12,opacity:.9,interactive:false}).addTo(hiL);
  L.polyline(r.coords,{color:r.col,weight:8,interactive:false}).addTo(hiL);arrows(r,hiL);
- r.stops.forEach(([p,si])=>{const s=S[si];L.marker([s.lat,s.lng],{icon:stopIcon(s.routes.length>1,r.col),zIndexOffset:900}).bindTooltip(esc(s.label)).bindPopup(()=>stopPopup(s)).addTo(hiL)});
- [['A',r.coords[0]],['B',r.coords[r.coords.length-1]]].forEach(([t,c])=>L.marker(c,{icon:L.divIcon({className:'',html:`<div class="badge${r.brt?' brt':''}" style="background:${r.col};box-shadow:0 0 0 2px #fff">${t==='A'?r.num:'■'}</div>`,iconSize:[34,24],iconAnchor:[17,12]})}).addTo(hiL));
- fit(L.latLngBounds(r.coords),30);sheet('half');
- const items=[{pos:0,k:'end',t:r.from},...r.stops.map(([p,si])=>({pos:p,k:'st',s:S[si]})),...r.via.filter(([p])=>p>300&&p<r.len-300).map(([p,n])=>({pos:p,k:'via',t:n})),{pos:r.len,k:'end',t:r.loop?r.from:r.to}].sort((a,b)=>a.pos-b.pos);
+ r.stops.forEach(([p,si],k)=>{const s=S[si];L.marker([s.lat,s.lng],{icon:stopIcon(s.routes.length>1,r.col),zIndexOffset:900}).bindTooltip(esc(s.label)).on('click',()=>showLineStop(r,k)).addTo(hiL)});
+ [['A',r.coords[0]],['B',r.coords[r.coords.length-1]]].forEach(([t,c])=>L.marker(c,{icon:L.divIcon({className:'',html:`<div class="badge${r.brt?' brt':''}" style="background:${r.col};box-shadow:0 0 0 2px #fff">${t==='A'?r.num:'■'}</div>`,iconSize:[34,24],iconAnchor:[17,12]}),interactive:false}).addTo(hiL))}
+function showLineStop(r,k){const N=r.stops.length;if(!N)return;k=Math.max(0,Math.min(N-1,k));hiLine(r);
+ const s=S[r.stops[k][1]],ll=[s.lat,s.lng],el=document.createElement('div');
+ el.innerHTML=`<div class="lnav"><button class="btn" data-nav="-1"${k?'':' disabled'} aria-label="${T.prevStop}" title="${T.prevStop}">${AR?'→':'←'}</button><span>${badge(r.num)} ${T.stopOf(k+1,N)}</span><button class="btn" data-nav="1"${k<N-1?'':' disabled'} aria-label="${T.nextStop}" title="${T.nextStop}">${AR?'←':'→'}</button></div>`;
+ el.appendChild(stopPopup(s));
+ el.querySelector('.lnav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b&&!b.disabled)showLineStop(r,k+ +b.dataset.nav)});
+ sheet('peek');center(ll,Math.max(map.getZoom(),16));if(mob())map.panBy([0,-110],{animate:false});L.popup({autoPanPaddingTopLeft:[16,mob()?64:16],autoPanPaddingBottomRight:[16,16],minWidth:230}).setLatLng(ll).setContent(el).openOn(map);
+ document.querySelectorAll('.strip li.cur').forEach(x=>x.classList.remove('cur'));
+ document.querySelectorAll(`.strip [data-k="${k}"][data-rn="${R.indexOf(r)}"]`).forEach(b=>{const li=b.closest('li');li.classList.add('cur');if(!mob()&&li.offsetParent)li.scrollIntoView({block:'nearest',behavior:'smooth'})})}
+function openLine(n,dir){tab('lines');const rs=R.filter(r=>r.num===n).sort((a,b)=>a.dir-b.dir);const r=rs.find(x=>x.dir===dir)||rs[0];
+ hiLine(r);
+ const items=[{pos:0,k:'end',t:r.from},...r.stops.map(([p,si],j)=>({pos:p,k:'st',s:S[si],j})),...r.via.filter(([p])=>p>300&&p<r.len-300).map(([p,n])=>({pos:p,k:'via',t:n})),{pos:r.len,k:'end',t:r.loop?r.from:r.to}].sort((a,b)=>a.pos-b.pos);
  const li=items.map(it=>{const tm=`<span class="tm">${it.pos?`${fmtKm(it.pos)} · ≈${mins(it.pos/r.speed)} ${T.min}`:T.start}</span>`;
   if(it.k==='via')return `<li class="via">${esc(T.passes(nm(it.t)))}</li>`;
   if(it.k==='end')return `<li class="st x">${tm}<b>${esc(AR?nm(it.t):it.t)}</b><br><small style="color:var(--mute)">${T.terminus}</small></li>`;
   const others=it.s.routes.filter(x=>x!==n);
-  return `<li class="st${others.length?' x':''}">${tm}<button class="nm" data-s="${it.s.i}">${esc(it.s.label)}</button>${others.length?`<div class="bs"><span class="ct">${T.changeTo}</span> ${others.map(x=>badge(x,'button')).join('')}</div>`:''}</li>`}).join('');
+  return `<li class="st${others.length?' x':''}">${tm}<button class="nm" data-rn="${R.indexOf(r)}" data-k="${it.j}">${esc(it.s.label)}</button>${others.length?`<div class="bs"><span class="ct">${T.changeTo}</span> ${others.map(x=>badge(x,'button')).join('')}</div>`:''}</li>`}).join('');
  $('#lineDetail').innerHTML=`<div class="detail"><button class="btn" id="back">${T.back}</button>
   <h2>${badge(n)} ${r.brt?T.brtLine:T.busLine} ${n}</h2>
   <div class="dirs">${rs.map(x=>`<button class="btn${x.dir===r.dir?' primary':''}" data-dir="${x.dir}">${x.loop?T.loop:T.towards} ${esc(nm(x.loop?x.loop:x.to))}</button>`).join('')}</div>
@@ -519,10 +543,11 @@ function openLine(n,dir){tab('lines');const rs=R.filter(r=>r.num===n).sort((a,b)
   <ul class="strip" style="--c:${r.col}">${li}</ul>
   ${r.stops.length<4?`<p class="note">${T.fewStops}</p>`:''}</div>`;
  $('#lineList').style.display='none';$('#lineDetail').scrollIntoView?.({block:'start'});
- $('#back').onclick=()=>{$('#lineDetail').innerHTML='';$('#lineList').style.display='';hiL.clearLayers()};
+ $('#back').onclick=()=>{$('#lineDetail').innerHTML='';$('#lineList').style.display='';hiL.clearLayers();hiR=null;map.closePopup()};
  $('#lineDetail').querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>openLine(n,+b.dataset.dir));
  $('#lineDetail').querySelector('.strip').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){openLine(+b.dataset.n,0);return}
-  const s=e.target.closest('[data-s]');if(s){const st=S[+s.dataset.s];center([st.lat,st.lng],16);sheet('peek');L.popup().setLatLng([st.lat,st.lng]).setContent(stopPopup(st)).openOn(map)}})}
+  const s=e.target.closest('[data-k]');if(s)showLineStop(r,+s.dataset.k)});
+ showLineStop(r,0)}
 
 // ---------- stops ----------
 const srch=s=>[s.en,s.ar,s.arn].filter(Boolean).join(' ').toLowerCase();
@@ -571,12 +596,20 @@ function score(e,Q,rawq){let s=0;
  if(rawq.length>=2&&e.raw.includes(rawq))s+=2;return s}
 function search(list,text,n=12){const Q=toks(text),rawq=arN(text.trim().toLowerCase());if(!Q.length)return[];
  return list.map(e=>({e,s:score(e,Q,rawq)})).filter(x=>x.s>0).sort((a,b)=>b.s+b.e.h-(a.s+a.e.h)||a.e.n.length-b.e.n.length).slice(0,n).map(x=>x.e)}
-function renderStops(q=''){q=q.trim().toLowerCase();
+let stopMode='all';
+function renderByLine(q){const hit=q?new Set([...search(SI,q,200).map(e=>e.s.i)]):null;
+ const lines=[...nums].sort((a,b)=>isBRT(b)-isBRT(a)||a-b).map(n=>R.filter(x=>x.num===n).sort((a,b)=>a.dir-b.dir)[0]).filter(r=>!q||String(r.num)===q||r.stops.some(([,si])=>hit.has(si)));
+ $('#stopList').innerHTML=lines.length?lines.map(r=>`<details class="bl" style="--c:${r.col}"${q?' open':''}><summary>${badge(r.num)}<span class="t">${esc(r.name)}</span><small>${T.nStops(r.stops.length)}</small></summary>
+  <ul class="strip mini" style="--c:${r.col}">${r.stops.map(([,si],k)=>{const st=S[si];return `<li class="st${st.routes.length>1?' x':''}"><button class="nm" data-rn="${R.indexOf(r)}" data-k="${k}"${hit&&hit.has(si)?' style="font-weight:700"':''}>${esc(st.main)}</button></li>`}).join('')}</ul></details>`).join(''):`<p class="empty">${T.noStop}</p>`}
+function renderStops(q=''){q=q.trim().toLowerCase();if(stopMode==='line')return renderByLine(q);
  const list=(q?[...new Set([...S.filter(s=>s.routes.some(n=>String(n)===q)),...search(SI,q,200).map(e=>e.s)])]:[...S]).sort((a,b)=>b.routes.some(isBRT)-a.routes.some(isBRT)||b.routes.length-a.routes.length||String(a.label).localeCompare(b.label,LANG));
  $('#stopList').innerHTML=list.length?list.map(s=>`<button class="line" data-s="${s.i}"><span class="t">${esc(s.main)}${s.alt?`<br><span style="color:var(--mute);font-size:13px" ${AR?'dir="ltr"':'class="ar"'}>${esc(s.alt)}</span>`:''}</span><span style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:45%">${s.routes.map(n=>badge(n)).join('')}</span></button>`).join(''):`<p class="empty">${T.noStop}</p>`}
 const SI=S.map(s=>indexEntry({s,n:s.label,h:0},[s.en,s.ar,s.arn]));
 renderStops();$('#stopq').oninput=e=>renderStops(e.target.value);
-$('#stopList').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=S[+b.dataset.s];center([s.lat,s.lng],16);sheet('peek');L.popup().setLatLng([s.lat,s.lng]).setContent(stopPopup(s)).openOn(map);};
+document.querySelector('#p-stops .seg').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;stopMode=b.dataset.m;
+ document.querySelectorAll('#p-stops .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderStops($('#stopq').value)};
+$('#stopList').onclick=e=>{const k=e.target.closest('[data-k]');if(k){showLineStop(R[+k.dataset.rn],+k.dataset.k);return}
+ if(e.target.closest('summary'))return;const b=e.target.closest('[data-s]');if(!b)return;const s=S[+b.dataset.s];center([s.lat,s.lng],16);sheet('peek');L.popup().setLatLng([s.lat,s.lng]).setContent(stopPopup(s)).openOn(map);};
 
 // ---------- trip planner ----------
 const P={from:null,to:null},pins={};
