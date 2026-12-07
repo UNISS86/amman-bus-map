@@ -66,6 +66,10 @@ input[type=search]{width:100%;font-size:16px;padding:10px 12px;border:1px solid 
 .strip li:first-child::before{top:50%}.strip li:last-child::before{bottom:50%}
 .strip li.st::after{content:"";position:absolute;inset-inline-start:6px;top:50%;margin-top:-8px;width:15px;height:15px;border-radius:50%;background:var(--panel);border:3px solid var(--c);box-sizing:border-box}
 .strip li.x::after{border-color:var(--ink);width:17px;height:17px;inset-inline-start:5px;margin-top:-9px}
+.lhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}.lhead #back{flex:none}
+.lsw{display:flex;gap:6px;overflow-x:auto;padding:4px 2px;scrollbar-width:none;flex:1;min-width:0}.lsw::-webkit-scrollbar{display:none}
+.lsw .badge{flex:none;min-width:40px;height:30px;font-size:14px;border:0;cursor:pointer;opacity:.4;transition:opacity .15s}
+.lsw .badge.cur{opacity:1;outline:2px solid var(--ink);outline-offset:2px}
 .lnav{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
 .lnav .btn{min-width:42px;height:36px;padding:0 10px;font-size:18px;line-height:1}.lnav .btn:disabled{opacity:.3;cursor:default}
 .lnav span{font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
@@ -213,6 +217,9 @@ html[dir=rtl] body{font-family:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,
 <script>
 {
 const D=window.AMMAN_DATA, $=s=>document.querySelector(s);
+// BRT only for now; the Amman Bus lines stay in data.js for a later update (set to false to bring them back)
+const BRT_ONLY=true;
+if(BRT_ONLY){D.routes=D.routes.filter(r=>r.num>=98);D.stations.forEach(s=>s.routes=s.routes.filter(n=>n>=98))}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // ---------- language ----------
 let LANG='en';try{LANG=location.hash==='#ar'?'ar':location.hash==='#en'?'en':(localStorage.getItem('amman-lang')||'en')}catch(e){LANG=location.hash==='#ar'?'ar':'en'}
@@ -220,7 +227,7 @@ const AR=LANG==='ar';
 document.documentElement.lang=LANG;document.documentElement.dir=AR?'rtl':'ltr';
 const nBus=new Set(D.routes.filter(r=>r.num<98).map(r=>r.num)).size,nAll=new Set(D.routes.map(r=>r.num)).size;
 const TX={
-en:{title:'Amman Bus &amp; BRT network',sub:`${nAll-nBus} BRT lines · ${nBus} Amman Bus lines · stops pinned · trip planner`,tPlan:'Plan a trip',tLines:'Lines',tStops:'Stops',
+en:{title:BRT_ONLY?'Amman BRT network':'Amman Bus &amp; BRT network',sub:BRT_ONLY?`${nAll} Bus Rapid Transit lines · every stop · trip planner`:`${nAll-nBus} BRT lines · ${nBus} Amman Bus lines · stops pinned · trip planner`,tPlan:'Plan a trip',tLines:'Lines',tStops:'Stops',
  from:'From',to:'To',ph:'Stop or area, or pick on map',mapBtn:'Map',pickFromT:'Pick start on the map',pickToT:'Pick destination on the map',swap:'⇅ Swap',clear:'Clear',
  intro:"Choose a start and a destination — type a stop or neighbourhood, or press <b>Map</b> and tap anywhere. You'll get direct buses first, then trips with one change.",
  timeNote:'Times are estimates from route length (BRT ≈ 24 km/h in the city, 30 km/h on the Zarqa/Madaba lines, regular bus ≈ 16 km/h, walking ≈ 4.5 km/h, plus a typical wait). The source map publishes no timetable. Stops come from OpenStreetMap; where a stretch has no mapped stop, the planner shows the nearest point on the line.',
@@ -245,7 +252,7 @@ en:{title:'Amman Bus &amp; BRT network',sub:`${nAll-nBus} BRT lines · ${nBus} A
  howAnd:['Swipe down from the top of the screen and make sure <b>Location</b> is on.','In Chrome, tap the icon to the left of the web address → <b>Permissions</b> → <b>Location</b> → <b>Allow</b>.','Installed app: long-press its icon → <b>App info</b> → <b>Permissions</b> → <b>Location</b> → <b>Allow</b>.'],
  howDesk:['Click the icon at the left of the address bar → <b>Location</b> → <b>Allow</b>, then reload the page.'],
  locNoFix:'Your phone couldn\'t find a GPS position right now.',tapMe:'Tap my spot on the map',close:'Close',hintMe:'Tap the map where you are',locOut:'You seem to be outside the area this map covers.',myLoc:'My location',sheet:'Drag to resize the panel'},
-ar:{title:'شبكة الباص السريع وباص عمّان',sub:`${nAll-nBus} خطوط باص سريع · ${nBus} خطاً لباص عمّان · المواقف على الخريطة · مخطط رحلات`,tPlan:'خطّط رحلتك',tLines:'الخطوط',tStops:'المواقف',
+ar:{title:BRT_ONLY?'شبكة الباص السريع في عمّان':'شبكة الباص السريع وباص عمّان',sub:BRT_ONLY?`${nAll} خطوط للباص سريع التردد · جميع المواقف · مخطط رحلات`:`${nAll-nBus} خطوط باص سريع · ${nBus} خطاً لباص عمّان · المواقف على الخريطة · مخطط رحلات`,tPlan:'خطّط رحلتك',tLines:'الخطوط',tStops:'المواقف',
  from:'من',to:'إلى',ph:'موقف أو منطقة، أو اختر من الخريطة',mapBtn:'الخريطة',pickFromT:'اختر نقطة البداية من الخريطة',pickToT:'اختر وجهتك من الخريطة',swap:'⇅ تبديل',clear:'مسح',
  intro:'اختر نقطة البداية والوجهة — اكتب اسم موقف أو منطقة، أو اضغط <b>الخريطة</b> ثم المس أي مكان. ستظهر الباصات المباشرة أولاً، ثم الرحلات بتبديل واحد.',
  timeNote:'الأوقات تقديرية حسب طول المسار (الباص السريع ≈ 24 كم/س داخل المدينة و30 كم/س على خطّي الزرقاء ومادبا، الباص العادي ≈ 16 كم/س، المشي ≈ 4.5 كم/س، مع وقت انتظار معتاد). الخريطة المصدر لا تنشر جدول مواعيد. المواقف مأخوذة من OpenStreetMap؛ وحيث لا يوجد موقف محدد يعرض المخطط أقرب نقطة على الخط.',
@@ -419,7 +426,7 @@ const fit=(b,p,now)=>map.fitBounds(b,{...pad(p),animate:!now});
 const center=(ll,z)=>{map.setView(ll,z,{animate:false});if(mob())map.panBy([0,sheetPx()/2],{animate:false})};
 const homeB=now=>fit(L.latLngBounds(R.filter(r=>r.num!==105).flatMap(r=>r.coords)),20,now===true);
 homeB(true);
-$('#busToggle').onclick=()=>setBus(!showBus);
+$('#busToggle').onclick=()=>setBus(!showBus);if(BRT_ONLY)$('#busToggle').hidden=true;
 $('#showAll').onclick=()=>{hiL.clearLayers();tripL.clearLayers();homeB()};
 function arrows(r,layer){const step=Math.max(600,r.len/14);for(let p=step/2;p<r.len;p+=step){const a=pointAt(r,p),b=pointAt(r,Math.min(r.len,p+30));
  const ang=Math.atan2((b[1]-a[1])*KX,(b[0]-a[0])*KY)*180/Math.PI;
@@ -511,7 +518,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset
 function lineRow(n){const rs=R.filter(r=>r.num===n).sort((a,b)=>a.dir-b.dir),r=rs[0];
  return `<button class="line" data-n="${n}">${badge(n)}<span class="t">${esc(r.loop?r.name:`${nm(r.from)} ${T.both} ${nm(r.to)}`)}</span><span class="m">${fmtKm(r.len)} · ≈${mins(r.len/r.speed)} ${T.min}</span></button>`}
 $('#lineList').innerHTML=`<div class="grp">${T.grpBRT}</div>${nums.filter(isBRT).map(lineRow).join('')}
- <details class="bus"><summary>${T.grpBus} <small>${T.grpBusSub}</small></summary><div class="in">${nums.filter(n=>!isBRT(n)).map(lineRow).join('')}</div></details>`;
+ ${nBus?'':'<!--'}<details class="bus"><summary>${T.grpBus} <small>${T.grpBusSub}</small></summary><div class="in">${nums.filter(n=>!isBRT(n)).map(lineRow).join('')}</div></details>${nBus?'':'-->'}`;
 $('#lineList').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)openLine(+b.dataset.n,0)});
 // highlight one line on the map; its stops open with previous/next arrows
 let hiR=null;
@@ -536,7 +543,7 @@ function openLine(n,dir){tab('lines');const rs=R.filter(r=>r.num===n).sort((a,b)
   if(it.k==='end')return `<li class="st x">${tm}<b>${esc(AR?nm(it.t):it.t)}</b><br><small style="color:var(--mute)">${T.terminus}</small></li>`;
   const others=it.s.routes.filter(x=>x!==n);
   return `<li class="st${others.length?' x':''}">${tm}<button class="nm" data-rn="${R.indexOf(r)}" data-k="${it.j}">${esc(it.s.label)}</button>${others.length?`<div class="bs"><span class="ct">${T.changeTo}</span> ${others.map(x=>badge(x,'button')).join('')}</div>`:''}</li>`}).join('');
- $('#lineDetail').innerHTML=`<div class="detail"><button class="btn" id="back">${T.back}</button>
+ $('#lineDetail').innerHTML=`<div class="detail"><div class="lhead"><button class="btn" id="back">${T.back}</button><div class="lsw" role="toolbar" aria-label="${T.tLines}">${[...nums].sort((a,b)=>isBRT(b)-isBRT(a)||a-b).filter(x=>!BRT_ONLY||isBRT(x)).map(x=>badge(x,'button').replace('class="badge','class="badge'+(x===n?' cur':''))).join('')}</div></div>
   <h2>${badge(n)} ${r.brt?T.brtLine:T.busLine} ${n}</h2>
   <div class="dirs">${rs.map(x=>`<button class="btn${x.dir===r.dir?' primary':''}" data-dir="${x.dir}">${x.loop?T.loop:T.towards} ${esc(nm(x.loop?x.loop:x.to))}</button>`).join('')}</div>
   <div style="font-size:13px;color:var(--mute)">${T.lineInfo(fmtKm(r.len),mins(r.len/r.speed),r.stops.length)}</div>
@@ -545,6 +552,8 @@ function openLine(n,dir){tab('lines');const rs=R.filter(r=>r.num===n).sort((a,b)
  $('#lineList').style.display='none';$('#lineDetail').scrollIntoView?.({block:'start'});
  $('#back').onclick=()=>{$('#lineDetail').innerHTML='';$('#lineList').style.display='';hiL.clearLayers();hiR=null;map.closePopup()};
  $('#lineDetail').querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>openLine(n,+b.dataset.dir));
+ $('#lineDetail .lsw').onclick=e=>{const b=e.target.closest('[data-n]');if(b)openLine(+b.dataset.n,0)};
+ $('#lineDetail .lsw .cur')?.scrollIntoView({inline:'center',block:'nearest'});
  $('#lineDetail').querySelector('.strip').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){openLine(+b.dataset.n,0);return}
   const s=e.target.closest('[data-k]');if(s)showLineStop(r,+s.dataset.k)});
  showLineStop(r,0)}
@@ -560,18 +569,24 @@ const SYN={};
  ['HOSP','hospital hosp mustashfa mostashfa mustashfa mstshfa مستشفى مستشفي'],['MALL','mall mol mool مول'],['HOTEL','hotel fondo2 fondoq funduq fundu2 فندق'],
  ['ST','street st str shari3 share3 sharea shari shareh شارع'],['UNI','university uni univ jam3a jamia jame3a jamiaa جامعه'],['MIN','ministry wizara wazara wizarat وزاره'],
  ['EMB','embassy safara sifara سفاره'],['MOSQ','mosque masjid masjed jame3 jami مسجد جامع'],['CHURCH','church kanisa kanise كنيسه'],
- ['PARK','park garden hadeeqa hadiqa hadika 7adee2a حديقه منتزه'],['JBL','jabal jebel jbl jabl جبل'],['UMM','um umm om ام'],['ABU','abu abou abo ابو'],
+ ['PARK','park parks garden gardens hadeeqa hadiqa hadika 7adee2a hadaeq hada2eq 7ada2eq حديقه حدائق منتزه'],['JBL','jabal jebel jbl jabl جبل'],['UMM','um umm om ام'],['KING','king malek malik malak ملك'],['QUEEN','queen malika maleka malikah ملكه'],['PRINCE','prince amir ameer emir امير'],['PRINCESS','princess amira ameera اميره'],['ABU','abu abou abo ابو'],
  ['TERM','terminal station complex mujamma mujama3 mojamma mojama3 mahatta ma7atta mhatta مجمع محطه'],['MUS','museum mat7af mathaf متحف'],['SCHOOL','school madrasa madraseh مدرسه'],
  ['AIR','airport matar mataar مطار'],['DOWN','downtown balad wasat البلد وسط'],['STOP','stop bus موقف']]
  .forEach(([c,w])=>w.split(' ').forEach(x=>SYN[x]=c));
 const CATSYN={hospital:'HOSP',mall:'MALL',hotel:'HOTEL',uni:'UNI',embassy:'EMB',park:'PARK',museum:'MUS',gov:'MIN'};
 const arN=t=>t.replace(/[ً-ْـٰ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
-const AMAP={ا:'',ب:'b',ت:'t',ث:'t',ج:'j',ح:'h',خ:'k',د:'d',ذ:'d',ر:'r',ز:'z',س:'s',ش:'S',ص:'s',ض:'d',ط:'t',ظ:'z',ع:'',غ:'k',ف:'f',ق:'k',ك:'k',ل:'l',م:'m',ن:'n',ه:'h',و:'',ي:'',ء:''};
-function skel(w){ // consonant skeleton shared by Arabic and Latin spellings
- if(/[؀-ۿ]/.test(w)){let o='';for(const ch of w)o+=AMAP[ch]??'';return o.replace(/(.)\1+/g,'$1')}
+// t/d/th/dh/z sounds (ت ث د ذ ض ط ظ ز) are one class 'T': people write ام اذينة as um uthaina, om odaina, umm uzaina
+const AMAP={ا:'',ب:'b',ت:'T',ث:'T',ج:'j',ح:'h',خ:'k',د:'T',ذ:'T',ر:'r',ز:'T',س:'s',ش:'S',ص:'s',ض:'T',ط:'T',ظ:'T',ع:'',غ:'k',ف:'f',ق:'k',ك:'k',ل:'l',م:'m',ن:'n',ه:'h',و:'',ي:'',ء:''};
+for(const k of Object.keys(SYN)){const n=arN(k);if(n!==k)SYN[n]=SYN[k]}
+function skel2(w){ // like skel, but keeps repeated sounds that came from different letters (زيتونة TT ≠ اذينة T)
+ if(/[؀-ۿ]/.test(w)){if(w.length>2)w=w.replace(/ه$/,'');let o='';for(const ch of w)o+=AMAP[ch]??'';return o}
+ return skel(w.replace(/(.)\1+/g,'$1'),1)}
+function skel(w,keep){ // consonant skeleton shared by Arabic and Latin spellings
+ if(/[؀-ۿ]/.test(w)){if(w.length>2)w=w.replace(/ه$/,'');let o='';for(const ch of w)o+=AMAP[ch]??'';return o.replace(/(.)\1+/g,'$1')}
+ if(w.length>3)w=w.replace(/([aeiy])h$/,'$1'); // final ة: -ah/-eh/-ih
  return w.replace(/sh|ch/g,'S').replace(/kh|gh/g,'k').replace(/th/g,'t').replace(/dh/g,'d').replace(/ph/g,'f').replace(/ou|oo/g,'u')
-  .replace(/7/g,'h').replace(/5/g,'k').replace(/6/g,'t').replace(/9/g,'s').replace(/[2-38]/g,'').replace(/[qgc]/g,'k').replace(/x/g,'ks').replace(/v/g,'f').replace(/p/g,'b')
-  .replace(/[aeiouwy'`’-]/g,'').replace(/(.)\1+/g,'$1')}
+  .replace(/7/g,'h').replace(/5/g,'k').replace(/6/g,'t').replace(/9/g,'s').replace(/[2-38]/g,'').replace(/[qgc]/g,'k').replace(/x/g,'ks').replace(/v/g,'f').replace(/p/g,'b').replace(/[tdz]/g,'T')
+  .replace(/[aeiouwy'`’-]/g,'').replace(keep?/$^/:/(.)\1+/g,'$1')}
 function toks(str){
  const t=arN(String(str||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')).replace(/[()\/.,·:;!?"“”«»|]+/g,' ').replace(/([a-z])['’`]([a-z])/g,'$1$2').split(/[\s\-_]+/).filter(Boolean);
  const out=[];
@@ -581,18 +596,18 @@ function toks(str){
   if(/^ال./.test(w)&&w.length>3){const r=w.slice(2);if(SYN[r]){out.push({c:SYN[r]});continue}w=r}
   else if(/^(al|el|il)[a-z]{3,}/.test(w)){const r=w.slice(2);if(SYN[r]){out.push({c:SYN[r]});continue}w=r}
   if(w==='al'||w==='el'||w==='ال'||w==='the'||w==='of'||w==='near')continue;
-  const k=skel(w);if(k)out.push({k,w})}
+  const k=skel(w);if(k)out.push({k,k2:skel2(w),w})}
  return out}
 function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=[...Array(b.length+1).keys()];
  for(let i=1;i<=a.length;i++){const c=[i];let m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));m=Math.min(m,c[j])}if(m>max)return max+1;p=c}return p[b.length]}
 function indexEntry(e,names,cat){e.T=names.flatMap(toks);e.C=new Set(e.T.filter(t=>t.c).map(t=>t.c));if(cat)e.C.add(cat);e.raw=arN(names.join(' ').toLowerCase());return e}
-function score(e,Q,rawq){let s=0;
+function score(e,Q,rawq){let s=0,miss=0;const last=Q[Q.length-1];
  for(const q of Q){let best=0;
   if(q.c){if(e.C.has(q.c))best=3;else if(q.n&&e.T.some(t=>t.n===q.n))best=3;else return 0}
   else for(const t of e.T){if(!t.k)continue;
-   if(t.k===q.k)best=Math.max(best,3);else if(q.k.length>=2&&t.k.startsWith(q.k))best=Math.max(best,2.2);
+   if(t.k===q.k)best=Math.max(best,t.k2===q.k2?3.6:3);else if((q.k.length>=2||q===last)&&t.k.startsWith(q.k))best=Math.max(best,q.k.length>=2?2.2:1.2);
    else if(q.k.length>=3){const d=lev(q.k,t.k.slice(0,q.k.length+1),q.k.length>=6?2:1);if(d<=(q.k.length>=6?2:1))best=Math.max(best,1.3)}}
-  if(!best)return 0;s+=best}
+  if(!best){if(q.c||++miss>Math.floor(Q.length/3))return 0;s-=1.5;continue}s+=best}
  if(rawq.length>=2&&e.raw.includes(rawq))s+=2;return s}
 function search(list,text,n=12){const Q=toks(text),rawq=arN(text.trim().toLowerCase());if(!Q.length)return[];
  return list.map(e=>({e,s:score(e,Q,rawq)})).filter(x=>x.s>0).sort((a,b)=>b.s+b.e.h-(a.s+a.e.h)||a.e.n.length-b.e.n.length).slice(0,n).map(x=>x.e)}
@@ -602,9 +617,10 @@ function renderByLine(q){const hit=q?new Set([...search(SI,q,200).map(e=>e.s.i)]
  $('#stopList').innerHTML=lines.length?lines.map(r=>`<details class="bl" style="--c:${r.col}"${q?' open':''}><summary>${badge(r.num)}<span class="t">${esc(r.name)}</span><small>${T.nStops(r.stops.length)}</small></summary>
   <ul class="strip mini" style="--c:${r.col}">${r.stops.map(([,si],k)=>{const st=S[si];return `<li class="st${st.routes.length>1?' x':''}"><button class="nm" data-rn="${R.indexOf(r)}" data-k="${k}"${hit&&hit.has(si)?' style="font-weight:700"':''}>${esc(st.main)}</button></li>`}).join('')}</ul></details>`).join(''):`<p class="empty">${T.noStop}</p>`}
 function renderStops(q=''){q=q.trim().toLowerCase();if(stopMode==='line')return renderByLine(q);
- const list=(q?[...new Set([...S.filter(s=>s.routes.some(n=>String(n)===q)),...search(SI,q,200).map(e=>e.s)])]:[...S]).sort((a,b)=>b.routes.some(isBRT)-a.routes.some(isBRT)||b.routes.length-a.routes.length||String(a.label).localeCompare(b.label,LANG));
+ const list=(q?[...new Set([...SV.filter(s=>s.routes.some(n=>String(n)===q)),...search(SI,q,200).map(e=>e.s)])]:[...SV]).sort((a,b)=>b.routes.some(isBRT)-a.routes.some(isBRT)||b.routes.length-a.routes.length||String(a.label).localeCompare(b.label,LANG));
  $('#stopList').innerHTML=list.length?list.map(s=>`<button class="line" data-s="${s.i}"><span class="t">${esc(s.main)}${s.alt?`<br><span style="color:var(--mute);font-size:13px" ${AR?'dir="ltr"':'class="ar"'}>${esc(s.alt)}</span>`:''}</span><span style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:45%">${s.routes.map(n=>badge(n)).join('')}</span></button>`).join(''):`<p class="empty">${T.noStop}</p>`}
-const SI=S.map(s=>indexEntry({s,n:s.label,h:0},[s.en,s.ar,s.arn]));
+const SV=S.filter(s=>s.routes.length);
+const SI=SV.map(s=>indexEntry({s,n:s.label,h:0},[s.en,s.ar,s.arn]));
 renderStops();$('#stopq').oninput=e=>renderStops(e.target.value);
 document.querySelector('#p-stops .seg').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;stopMode=b.dataset.m;
  document.querySelectorAll('#p-stops .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderStops($('#stopq').value)};
@@ -614,8 +630,8 @@ $('#stopList').onclick=e=>{const k=e.target.closest('[data-k]');if(k){showLineSt
 // ---------- trip planner ----------
 const P={from:null,to:null},pins={};
 const streetSeen=new Set();
-const places=[...S.map(s=>indexEntry({n:s.label,ll:[s.lat,s.lng],k:T.stopK(s.routes.join(', ')),h:.3},[s.en,s.ar,s.arn],'STOP')),
- ...D.labels.map(l=>indexEntry({n:nm(l.n),ll:[l.lat,l.lng],k:l.t==='hub'?T.hubK:T.areaK,h:l.t==='hub'?1.5:l.t==='city'||l.t==='town'||l.t==='suburb'?.6:.2},[l.n,D.arn[l.n]],l.t==='hub'?'TERM':null)),
+const places=[...SV.map(s=>indexEntry({n:s.label,ll:[s.lat,s.lng],k:T.stopK(s.routes.join(', ')),h:.3},[s.en,s.ar,s.arn],'STOP')),
+ ...D.labels.map(l=>indexEntry({n:nm(l.n),ll:[l.lat,l.lng],k:l.t==='hub'?T.hubK:T.areaK,h:l.t==='hub'?1.5:l.t==='city'||l.t==='town'||l.t==='suburb'?.7:.5},[l.n,D.arn[l.n]],l.t==='hub'?'TERM':null)),
  ...D.circles.map(c=>indexEntry({n:AR?c.ar:c.en,ll:[c.lat,c.lng],k:T.circleK,h:c.n?1.2:.8},[c.ar,c.en],'CIRCLE')),
  ...PO.map(p=>indexEntry({n:p.t,ll:p.ll,k:PC[p.c][AR?3:2],h:p.m?.6:.1},[p.ar,p.en],CATSYN[p.c])),
  ...D.streets.filter(st=>{const k=st.en||st.ar;if(streetSeen.has(k))return false;streetSeen.add(k);return true}).map(st=>indexEntry({n:AR?st.ar:(st.en||st.ar),ll:[st.lat,st.lng],k:T.streetK,h:0},[st.en,st.ar],'ST'))];
