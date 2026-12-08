@@ -238,7 +238,7 @@ en:{title:BRT_ONLY?'Amman BRT network':'Amman Bus &amp; BRT network',sub:BRT_ONL
  back:'← All lines',brtLine:'BRT line',busLine:'Bus line',loop:'Loop',towards:'Towards',
  lineInfo:(k,m,c)=>`${k} end to end · ≈${m} min ride (estimate) · ${c} mapped stops`,
  fewStops:'Few stops on this line are mapped in OpenStreetMap yet — the bus still stops along the way; the grey “passes” rows show the areas it runs through.',
- grpBRT:'BRT — Bus Rapid Transit (lines 98–105)',grpBus:'Amman Bus lines',grpBusSub:`${nBus} lines · tap to show`,
+ grpBRT:'BRT — Bus Rapid Transit (lines 98–107)',grpBus:'Amman Bus lines',grpBusSub:`${nBus} lines · tap to show`,
  noStop:'No stop matches that. Try an area name in the trip planner.',stopK:l=>'Stop · lines '+l,hubK:'Terminal / hub',areaK:'Area',
  noMatch:'No match — use Map to pick the spot',hintPick:w=>`Tap the map to set your ${w==='from'?'start':'destination'}`,near:t=>'Near '+t,thisArea:'this area',
  lineNear:t=>`line near ${t} (no mapped stop)`,cleared:'Cleared. Pick a start and a destination.',walk:'🚶 Walk',onFoot:k=>`about ${k} on foot`,
@@ -263,7 +263,7 @@ ar:{title:BRT_ONLY?'شبكة الباص السريع في عمّان':'شبكة 
  back:'→ كل الخطوط',brtLine:'خط الباص السريع',busLine:'خط باص',loop:'دائري عبر',towards:'باتجاه',
  lineInfo:(k,m,c)=>`${k} من البداية للنهاية · ≈${m} دقيقة (تقديري) · ${c} مواقف على الخريطة`,
  fewStops:'قليل من مواقف هذا الخط موجود على OpenStreetMap حتى الآن — الباص يتوقف على طول الطريق؛ الأسطر الرمادية «يمر بـ» تبيّن المناطق التي يمر بها.',
- grpBRT:'الباص السريع (الخطوط 98–105)',grpBus:'خطوط باص عمّان',grpBusSub:`${nBus} خطاً · اضغط للعرض`,
+ grpBRT:'الباص السريع (الخطوط 98–107)',grpBus:'خطوط باص عمّان',grpBusSub:`${nBus} خطاً · اضغط للعرض`,
  noStop:'لا يوجد موقف بهذا الاسم. جرّب اسم منطقة في مخطط الرحلات.',stopK:l=>'موقف · الخطوط '+l,hubK:'مجمع / محطة رئيسية',areaK:'منطقة',
  noMatch:'لا نتائج — استخدم الخريطة لاختيار المكان',hintPick:w=>`المس الخريطة لتحديد ${w==='from'?'نقطة البداية':'وجهتك'}`,near:t=>'قرب '+t,thisArea:'هذه المنطقة',
  lineNear:t=>`نقطة على الخط قرب ${t} (لا يوجد موقف محدد)`,cleared:'تم المسح. اختر نقطة البداية والوجهة.',walk:'🚶 مشياً',onFoot:k=>`حوالي ${k} مشياً`,
@@ -290,7 +290,7 @@ const nm=str=>{if(!str)return '';return AR?(D.arn[str]||String(str).split(' · '
 const KX=111320*Math.cos(31.95*Math.PI/180),KY=110540;
 const isBRT=n=>n>=98;
 const nums=[...new Set(D.routes.map(r=>r.num))].sort((a,b)=>a-b);
-const BRTC={98:'#e4002b',99:'#0072ce',100:'#00a651',102:'#7a3db8',103:'#f39200',104:'#00a3ad',105:'#b5179e'};
+const BRTC={98:'#e4002b',99:'#0072ce',100:'#00a651',102:'#7a3db8',103:'#f39200',104:'#00a3ad',105:'#b5179e',106:'#7cb518',107:'#8d5524'};
 const COL={};let gi=0;
 nums.forEach(n=>{if(BRTC[n])COL[n]=BRTC[n];else{const h=(gi*137.508+20)%360;COL[n]=`hsl(${h.toFixed(0)} ${gi%2?62:72}% ${gi%3==0?38:44}%)`;gi++}});
 const R=D.routes.map(r=>{
