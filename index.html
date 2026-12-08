@@ -70,9 +70,20 @@ input[type=search]{width:100%;font-size:16px;padding:10px 12px;border:1px solid 
 .lsw{display:flex;gap:6px;overflow-x:auto;padding:4px 2px;scrollbar-width:none;flex:1;min-width:0}.lsw::-webkit-scrollbar{display:none}
 .lsw .badge{flex:none;min-width:40px;height:30px;font-size:14px;border:0;cursor:pointer;opacity:.4;transition:opacity .15s}
 .lsw .badge.cur{opacity:1;outline:2px solid var(--ink);outline-offset:2px}
-.lnav{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
-.lnav .btn{min-width:42px;height:36px;padding:0 10px;font-size:18px;line-height:1}.lnav .btn:disabled{opacity:.3;cursor:default}
-.lnav span{font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
+.lpop .leaflet-popup-content{margin:0;min-width:240px}
+.lnav{display:flex;align-items:center;gap:8px;padding:10px 10px 8px 12px;position:relative}
+.lnav .ttl{flex:1;min-width:0;font-size:12.5px;font-weight:600;color:var(--mute);display:flex;gap:7px;align-items:center;white-space:nowrap}
+.lnav .ttl .badge{font-size:12px;min-width:30px;height:22px}
+.lnav .nv{display:flex;background:var(--soft);border-radius:999px;padding:2px;flex:none}
+.lnav .ib{width:28px;height:28px;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:none}
+.lnav .ib:hover:not(:disabled){background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.lnav .ib:disabled{opacity:.28;cursor:default}
+.lnav .ib svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+html[dir=rtl] .lnav .nv svg{transform:scaleX(-1)}
+.lnav .x{color:var(--mute)}
+.lnav .x:hover{background:var(--soft)!important;box-shadow:none!important;color:var(--ink)}
+.lprog{height:3px;background:var(--rule);margin:0 12px}.lprog i{display:block;height:100%;background:var(--c);border-radius:3px;transition:width .2s}
+.lpop .pop{padding:10px 14px 12px}
 .strip li.cur{background:color-mix(in srgb,var(--c) 14%,transparent);border-radius:8px}
 .seg{display:flex;background:var(--soft);border-radius:10px;padding:3px;margin:0 0 10px}
 .seg button{flex:1;border:0;background:none;padding:8px;border-radius:8px;font:inherit;font-size:13.5px;font-weight:600;color:var(--mute);cursor:pointer}
@@ -200,7 +211,6 @@ html[dir=rtl] body{font-family:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,
   <div id="lineList"></div>
  </section>
  <section class="pane" id="p-stops">
-  <div class="seg"><button data-m="all" aria-pressed="true" data-t="byStop"></button><button data-m="line" aria-pressed="false" data-t="byLine"></button></div>
   <div class="field"><label for="stopq" data-t="findStop"></label><input type="search" id="stopq" autocomplete="off"></div>
   <div id="stopList"></div>
  </section>
@@ -427,7 +437,10 @@ const center=(ll,z)=>{map.setView(ll,z,{animate:false});if(mob())map.panBy([0,sh
 const homeB=now=>fit(L.latLngBounds(R.filter(r=>r.num!==105).flatMap(r=>r.coords)),20,now===true);
 homeB(true);
 $('#busToggle').onclick=()=>setBus(!showBus);if(BRT_ONLY)$('#busToggle').hidden=true;
-$('#showAll').onclick=()=>{hiL.clearLayers();tripL.clearLayers();homeB()};
+// while a line is selected, the rest of the network is hidden until "Whole network"
+function isolate(on){[lineL,stopL].forEach(l=>on?map.removeLayer(l):l.addTo(map))}
+function closeLine(){if($('#lineDetail').innerHTML){$('#lineDetail').innerHTML='';$('#lineList').style.display=''}hiL.clearLayers();hiR=null;isolate(false);map.closePopup()}
+$('#showAll').onclick=()=>{closeLine();tripL.clearLayers();homeB()};
 function arrows(r,layer){const step=Math.max(600,r.len/14);for(let p=step/2;p<r.len;p+=step){const a=pointAt(r,p),b=pointAt(r,Math.min(r.len,p+30));
  const ang=Math.atan2((b[1]-a[1])*KX,(b[0]-a[0])*KY)*180/Math.PI;
  L.marker(a,{icon:L.divIcon({className:'arrow',html:`<div style="transform:rotate(${ang}deg);color:${r.col};font-weight:900;font-size:16px;text-shadow:0 0 3px #fff,0 0 3px #fff">▲</div>`,iconSize:[16,16]}),interactive:false}).addTo(layer)}}
@@ -522,17 +535,18 @@ $('#lineList').innerHTML=`<div class="grp">${T.grpBRT}</div>${nums.filter(isBRT)
 $('#lineList').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)openLine(+b.dataset.n,0)});
 // highlight one line on the map; its stops open with previous/next arrows
 let hiR=null;
-function hiLine(r){if(hiR===r&&hiL.getLayers().length)return;hiR=r;hiL.clearLayers();tripL.clearLayers();
+function hiLine(r){if(hiR===r&&hiL.getLayers().length)return;hiR=r;hiL.clearLayers();tripL.clearLayers();isolate(true);
  L.polyline(r.coords,{color:'#fff',weight:12,opacity:.9,interactive:false}).addTo(hiL);
  L.polyline(r.coords,{color:r.col,weight:8,interactive:false}).addTo(hiL);arrows(r,hiL);
  r.stops.forEach(([p,si],k)=>{const s=S[si];L.marker([s.lat,s.lng],{icon:stopIcon(s.routes.length>1,r.col),zIndexOffset:900}).bindTooltip(esc(s.label)).on('click',()=>showLineStop(r,k)).addTo(hiL)});
  [['A',r.coords[0]],['B',r.coords[r.coords.length-1]]].forEach(([t,c])=>L.marker(c,{icon:L.divIcon({className:'',html:`<div class="badge${r.brt?' brt':''}" style="background:${r.col};box-shadow:0 0 0 2px #fff">${t==='A'?r.num:'■'}</div>`,iconSize:[34,24],iconAnchor:[17,12]}),interactive:false}).addTo(hiL))}
 function showLineStop(r,k){const N=r.stops.length;if(!N)return;k=Math.max(0,Math.min(N-1,k));hiLine(r);
  const s=S[r.stops[k][1]],ll=[s.lat,s.lng],el=document.createElement('div');
- el.innerHTML=`<div class="lnav"><button class="btn" data-nav="-1"${k?'':' disabled'} aria-label="${T.prevStop}" title="${T.prevStop}">${AR?'→':'←'}</button><span>${badge(r.num)} ${T.stopOf(k+1,N)}</span><button class="btn" data-nav="1"${k<N-1?'':' disabled'} aria-label="${T.nextStop}" title="${T.nextStop}">${AR?'←':'→'}</button></div>`;
+ const chev=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;el.style.setProperty('--c',r.col);
+ el.innerHTML=`<div class="lnav"><span class="ttl">${badge(r.num)} ${T.stopOf(k+1,N)}</span><span class="nv"><button class="ib" data-nav="-1"${k?'':' disabled'} aria-label="${T.prevStop}" title="${T.prevStop}">${chev('M15 5l-7 7 7 7')}</button><button class="ib" data-nav="1"${k<N-1?'':' disabled'} aria-label="${T.nextStop}" title="${T.nextStop}">${chev('M9 5l7 7-7 7')}</button></span><button class="ib x" data-close aria-label="${T.close}" title="${T.close}">${chev('M6 6l12 12M18 6L6 18')}</button></div><div class="lprog"><i style="width:${(k+1)/N*100}%"></i></div>`;
  el.appendChild(stopPopup(s));
- el.querySelector('.lnav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b&&!b.disabled)showLineStop(r,k+ +b.dataset.nav)});
- sheet('peek');center(ll,Math.max(map.getZoom(),16));if(mob())map.panBy([0,-110],{animate:false});L.popup({autoPanPaddingTopLeft:[16,mob()?64:16],autoPanPaddingBottomRight:[16,16],minWidth:230}).setLatLng(ll).setContent(el).openOn(map);
+ el.querySelector('.lnav').addEventListener('click',e=>{if(e.target.closest('[data-close]')){map.closePopup();return}const b=e.target.closest('[data-nav]');if(b&&!b.disabled)showLineStop(r,k+ +b.dataset.nav)});
+ sheet('peek');center(ll,Math.max(map.getZoom(),15));if(mob())map.panBy([0,-110],{animate:false});L.popup({closeButton:false,className:'lpop',autoPanPaddingTopLeft:[16,mob()?64:16],autoPanPaddingBottomRight:[16,16],minWidth:230}).setLatLng(ll).setContent(el).openOn(map);
  document.querySelectorAll('.strip li.cur').forEach(x=>x.classList.remove('cur'));
  document.querySelectorAll(`.strip [data-k="${k}"][data-rn="${R.indexOf(r)}"]`).forEach(b=>{const li=b.closest('li');li.classList.add('cur');if(!mob()&&li.offsetParent)li.scrollIntoView({block:'nearest',behavior:'smooth'})})}
 function openLine(n,dir){tab('lines');const rs=R.filter(r=>r.num===n).sort((a,b)=>a.dir-b.dir);const r=rs.find(x=>x.dir===dir)||rs[0];
@@ -550,13 +564,13 @@ function openLine(n,dir){tab('lines');const rs=R.filter(r=>r.num===n).sort((a,b)
   <ul class="strip" style="--c:${r.col}">${li}</ul>
   ${r.stops.length<4?`<p class="note">${T.fewStops}</p>`:''}</div>`;
  $('#lineList').style.display='none';$('#lineDetail').scrollIntoView?.({block:'start'});
- $('#back').onclick=()=>{$('#lineDetail').innerHTML='';$('#lineList').style.display='';hiL.clearLayers();hiR=null;map.closePopup()};
+ $('#back').onclick=closeLine;
  $('#lineDetail').querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>openLine(n,+b.dataset.dir));
  $('#lineDetail .lsw').onclick=e=>{const b=e.target.closest('[data-n]');if(b)openLine(+b.dataset.n,0)};
  $('#lineDetail .lsw .cur')?.scrollIntoView({inline:'center',block:'nearest'});
  $('#lineDetail').querySelector('.strip').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){openLine(+b.dataset.n,0);return}
   const s=e.target.closest('[data-k]');if(s)showLineStop(r,+s.dataset.k)});
- showLineStop(r,0)}
+ map.closePopup();fit(L.latLngBounds(r.coords),30)}
 
 // ---------- stops ----------
 const srch=s=>[s.en,s.ar,s.arn].filter(Boolean).join(' ').toLowerCase();
@@ -611,7 +625,7 @@ function score(e,Q,rawq){let s=0,miss=0;const last=Q[Q.length-1];
  if(rawq.length>=2&&e.raw.includes(rawq))s+=2;return s}
 function search(list,text,n=12){const Q=toks(text),rawq=arN(text.trim().toLowerCase());if(!Q.length)return[];
  return list.map(e=>({e,s:score(e,Q,rawq)})).filter(x=>x.s>0).sort((a,b)=>b.s+b.e.h-(a.s+a.e.h)||a.e.n.length-b.e.n.length).slice(0,n).map(x=>x.e)}
-let stopMode='all';
+let stopMode='line';
 function renderByLine(q){const hit=q?new Set([...search(SI,q,200).map(e=>e.s.i)]):null;
  const lines=[...nums].sort((a,b)=>isBRT(b)-isBRT(a)||a-b).map(n=>R.filter(x=>x.num===n).sort((a,b)=>a.dir-b.dir)[0]).filter(r=>!q||String(r.num)===q||r.stops.some(([,si])=>hit.has(si)));
  $('#stopList').innerHTML=lines.length?lines.map(r=>`<details class="bl" style="--c:${r.col}"${q?' open':''}><summary>${badge(r.num)}<span class="t">${esc(r.name)}</span><small>${T.nStops(r.stops.length)}</small></summary>
@@ -622,8 +636,6 @@ function renderStops(q=''){q=q.trim().toLowerCase();if(stopMode==='line')return 
 const SV=S.filter(s=>s.routes.length);
 const SI=SV.map(s=>indexEntry({s,n:s.label,h:0},[s.en,s.ar,s.arn]));
 renderStops();$('#stopq').oninput=e=>renderStops(e.target.value);
-document.querySelector('#p-stops .seg').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;stopMode=b.dataset.m;
- document.querySelectorAll('#p-stops .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderStops($('#stopq').value)};
 $('#stopList').onclick=e=>{const k=e.target.closest('[data-k]');if(k){showLineStop(R[+k.dataset.rn],+k.dataset.k);return}
  if(e.target.closest('summary'))return;const b=e.target.closest('[data-s]');if(!b)return;const s=S[+b.dataset.s];center([s.lat,s.lng],16);sheet('peek');L.popup().setLatLng([s.lat,s.lng]).setContent(stopPopup(s)).openOn(map);};
 
@@ -684,7 +696,7 @@ function plan(){tripL.clearLayers();if(!P.from||!P.to)return;
    legs.push(`<li class="ride" style="--c:${l.r.col}">${T.ride(badge(l.r.num),esc(nm(l.r.loop?l.r.loop:l.r.to)),mins((l.to.pos-l.from.pos)/l.r.speed),fmtKm(l.to.pos-l.from.pos),ns)}<br>${T.getOff(esc(t.txt))}</li>`)});
   legs.push(`<li>${T.walkDest(Math.round(op.legs[op.legs.length-1].to.d))}</li>`);
   return `<div class="opt${k===0?' sel':''}" data-k="${k}"><div class="hd">${op.legs.map(l=>badge(l.r.num)).join(`<span>${T.arrow}</span>`)}<span style="font-size:12px;color:var(--mute)">${op.legs.length>1?T.oneChange:T.direct}</span><b>≈${mins(op.t)} ${T.min}</b></div><ul class="legs">${legs.join('')}</ul></div>`}).join('')+walkOnly;
- const show=k=>{tripL.clearLayers();hiL.clearLayers();const op=top[k];const pts=[o];
+ const show=k=>{tripL.clearLayers();hiL.clearLayers();hiR=null;isolate(false);const op=top[k];const pts=[o];
   op.legs.forEach((l,j)=>{const seg=sliceLine(l.r,l.from.pos,l.to.pos);
    L.polyline([j?pts[pts.length-1]:o,l.from.pt],{color:'#555',weight:3,dashArray:'4 6'}).addTo(tripL);
    L.polyline(seg,{color:'#fff',weight:12,opacity:.95}).addTo(tripL);L.polyline(seg,{color:l.r.col,weight:7}).addTo(tripL);
