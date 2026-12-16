@@ -157,6 +157,9 @@ html[dir=rtl] .lbl.neighbourhood>span{font-style:normal}
 .empty{color:var(--mute);font-size:14px;padding:10px 0}
 header{display:flex;gap:10px;align-items:flex-start}header>div{flex:1}
 .lang{flex:none;min-height:36px;padding:6px 12px;font-weight:600}
+.pdf{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 12px;margin-bottom:10px;border:1px solid var(--rule);border-radius:10px;background:var(--soft);color:var(--ink);text-decoration:none;font-size:14px}
+.pdf svg{flex:none}.pdf b,.pdf small{display:block}.pdf small{color:var(--mute);font-size:12px}
+#lineDetail:not(:empty)+.pdf{display:none}
 details.bus{margin-top:14px;border:1px solid var(--rule);border-radius:10px}
 details.bus summary{cursor:pointer;padding:12px;font-weight:700;font-size:14px;list-style:none;display:flex;align-items:center;gap:8px;min-height:48px}
 details.bus summary::-webkit-details-marker{display:none}
@@ -208,6 +211,7 @@ html[dir=rtl] body{font-family:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,
  </section>
  <section class="pane" id="p-lines">
   <div id="lineDetail"></div>
+  <a class="pdf" id="pdf" href="print/amman-brt-map-en.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span><b data-t="pdf"></b><small data-t="pdfSub"></small></span></a>
   <div id="lineList"></div>
  </section>
  <section class="pane" id="p-stops">
@@ -240,21 +244,21 @@ const TX={
 en:{title:BRT_ONLY?'Amman BRT network':'Amman Bus &amp; BRT network',sub:BRT_ONLY?`${nAll} Bus Rapid Transit lines · every stop · trip planner`:`${nAll-nBus} BRT lines · ${nBus} Amman Bus lines · stops pinned · trip planner`,tPlan:'Plan a trip',tLines:'Lines',tStops:'Stops',
  from:'From',to:'To',ph:'Stop or area, or pick on map',mapBtn:'Map',pickFromT:'Pick start on the map',pickToT:'Pick destination on the map',swap:'⇅ Swap',clear:'Clear',
  intro:"Choose a start and a destination — type a stop or neighbourhood, or press <b>Map</b> and tap anywhere. You'll get direct buses first, then trips with one change.",
- timeNote:'Times are estimates from route length (BRT ≈ 24 km/h in the city, 30 km/h on the Zarqa/Madaba lines, regular bus ≈ 16 km/h, walking ≈ 4.5 km/h, plus a typical wait). The source map publishes no timetable. Stops come from OpenStreetMap; where a stretch has no mapped stop, the planner shows the nearest point on the line.',
- findStop:'Find a stop',stopPh:'e.g. Sweileh, Dostour, رأس العين',busOn:'Hide Amman Bus lines',busOff:'Show Amman Bus lines',reset:'Whole network',
- lang:'عربي',mapLabel:'Network map',attr:'Lines: Amman Vision 2026 map · Stops, roads: © OpenStreetMap contributors',
+ timeNote:'Times are estimates from route length (BRT ≈ 24 km/h in the city, 30 km/h on the Zarqa/Madaba lines, regular bus ≈ 16 km/h, walking ≈ 4.5 km/h, plus a typical wait). Timetables are not included. BRT stops and their names come from Vision City Bus (ammanbus.jo), December 2026, and can change.',
+ findStop:'Find a stop',stopPh:'e.g. Sweileh, Mukhtar Mall, رأس العين',busOn:'Hide Amman Bus lines',busOff:'Show Amman Bus lines',reset:'Whole network',pdf:'Print map (PDF)',pdfSub:'A3, folds to pocket size · 8.9 MB',
+ lang:'عربي',mapLabel:'Network map',attr:'Lines and stops: Vision City Bus · Roads: © OpenStreetMap contributors',
  line:n=>`Line ${n}`,interchange:'Interchange · ',serving:'Lines serving this stop:',startHere:'Start here',goHere:'Go here',
  loopName:(f,v)=>`${f} loop via ${v}`,arrow:'→',both:'⇄',km:'km',min:'min',m:'m',start:'start',passes:t=>`passes ${t}`,terminus:'terminus',changeTo:'Also stops here (optional transfer):',
  back:'← All lines',brtLine:'BRT line',busLine:'Bus line',loop:'Loop',towards:'Towards',
- lineInfo:(k,m,c)=>`${k} end to end · ≈${m} min ride (estimate) · ${c} mapped stops`,
+ lineInfo:(k,m,c)=>`${k} end to end · ≈${m} min ride (estimate) · ${c} stops`,
  fewStops:'Few stops on this line are mapped in OpenStreetMap yet — the bus still stops along the way; the grey “passes” rows show the areas it runs through.',
  grpBRT:'BRT — Bus Rapid Transit (lines 98–107)',grpBus:'Amman Bus lines',grpBusSub:`${nBus} lines · tap to show`,
  noStop:'No stop matches that. Try an area name in the trip planner.',stopK:l=>'Stop · lines '+l,hubK:'Terminal / hub',areaK:'Area',
  noMatch:'No match — use Map to pick the spot',hintPick:w=>`Tap the map to set your ${w==='from'?'start':'destination'}`,near:t=>'Near '+t,thisArea:'this area',
  lineNear:t=>`line near ${t} (no mapped stop)`,cleared:'Cleared. Pick a start and a destination.',walk:'🚶 Walk',onFoot:k=>`about ${k} on foot`,
- none:m=>`No line runs within ${m} m of both points with at most one change. Try a point closer to a main road, or browse the Lines tab.`,
+ none:m=>`No line stops within ${m} m of both points with at most one change. Try a point closer to a main road, or browse the Lines tab.`,
  ways:n=>`${n} way${n>1?'s':''} to go`,walkTo:(m,t)=>`Walk ${m} m to <b>${t}</b>`,changeWalk:(m,t)=>`Change: walk ${m} m to <b>${t}</b>`,
- ride:(b,t,mn,k,ns)=>`Ride ${b} towards <b>${t}</b> · ≈${mn} min, ${k}${ns?`, ${ns} mapped stop${ns>1?'s':''}`:''}`,getOff:t=>`Get off at <b>${t}</b>`,
+ ride:(b,t,mn,k,ns)=>`Ride ${b} towards <b>${t}</b> · ≈${mn} min, ${k}${ns?`, ${ns} stop${ns>1?'s':''}`:''}`,getOff:t=>`Get off at <b>${t}</b>`,
  walkDest:m=>`Walk ${m} m to your destination`,oneChange:'1 change',direct:'direct',install:'Install app',iosHow:'In Safari, tap the Share button (the square with an arrow), then choose <b>Add to Home Screen</b>. The map then opens like an app, full screen, and works offline.',andHow:'Open your browser menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>.',locate:'Show my location',byStop:'All stops',byLine:'Stops by bus line',prevStop:'Previous stop',nextStop:'Next stop',stopOf:(a,b)=>`Stop ${a} of ${b}`,nStops:n=>`${n} stops`,satellite:'Satellite',mapView:'Map',satAttr:'Imagery © Esri, Maxar, Earthstar Geographics',satFramed:'Satellite photos can\'t load inside Claude\'s viewer. Open the map at its own web address to see them.',satErr:'Couldn\'t load satellite photos. Check your internet connection.',circleK:'Circle / roundabout',streetK:'Street',places:'Places',here:'You are here',hereNear:t=>`near ${t}`,startHereMe:'Start trip from here',locErr:'Couldn\'t get your location.',locFramed:'Your location is blocked here because this map is open inside Claude\'s page viewer, which never allows location (it doesn\'t even ask). Tap the map where you are instead, or open the map on its own web address to use GPS.',
  locDenied:'This map isn\'t allowed to use your location yet.',turnOn:'Turn on location',ifNothing:'Nothing popped up? Your phone is blocking it. Turn it on like this, then come back and tap Turn on location:',
  howIOS:['Open <b>Settings</b> → <b>Privacy &amp; Security</b> → <b>Location Services</b>, and make sure it is <b>on</b>.','On that same screen, scroll down to <b>Safari Websites</b> → choose <b>While Using the App</b>, and turn on <b>Precise Location</b>.','Go back to <b>Settings</b> → <b>Apps</b> → <b>Safari</b>, scroll to the bottom (Settings for Websites) → <b>Location</b> → choose <b>Ask</b> or <b>Allow</b>.'],
@@ -265,25 +269,25 @@ en:{title:BRT_ONLY?'Amman BRT network':'Amman Bus &amp; BRT network',sub:BRT_ONL
 ar:{title:BRT_ONLY?'شبكة الباص السريع في عمّان':'شبكة الباص السريع وباص عمّان',sub:BRT_ONLY?`${nAll} خطوط للباص سريع التردد · جميع المواقف · مخطط رحلات`:`${nAll-nBus} خطوط باص سريع · ${nBus} خطاً لباص عمّان · المواقف على الخريطة · مخطط رحلات`,tPlan:'خطّط رحلتك',tLines:'الخطوط',tStops:'المواقف',
  from:'من',to:'إلى',ph:'موقف أو منطقة، أو اختر من الخريطة',mapBtn:'الخريطة',pickFromT:'اختر نقطة البداية من الخريطة',pickToT:'اختر وجهتك من الخريطة',swap:'⇅ تبديل',clear:'مسح',
  intro:'اختر نقطة البداية والوجهة — اكتب اسم موقف أو منطقة، أو اضغط <b>الخريطة</b> ثم المس أي مكان. ستظهر الباصات المباشرة أولاً، ثم الرحلات بتبديل واحد.',
- timeNote:'الأوقات تقديرية حسب طول المسار (الباص السريع ≈ 24 كم/س داخل المدينة و30 كم/س على خطّي الزرقاء ومادبا، الباص العادي ≈ 16 كم/س، المشي ≈ 4.5 كم/س، مع وقت انتظار معتاد). الخريطة المصدر لا تنشر جدول مواعيد. المواقف مأخوذة من OpenStreetMap؛ وحيث لا يوجد موقف محدد يعرض المخطط أقرب نقطة على الخط.',
- findStop:'ابحث عن موقف',stopPh:'مثلاً: صويلح، الدستور، رأس العين',busOn:'إخفاء خطوط باص عمّان',busOff:'إظهار خطوط باص عمّان',reset:'الشبكة كاملة',
- lang:'English',mapLabel:'خريطة الشبكة',attr:'الخطوط: خريطة رؤية عمّان 2026 · المواقف والطرق: © مساهمو OpenStreetMap',
+ timeNote:'الأوقات تقديرية حسب طول المسار (الباص السريع ≈ 24 كم/س داخل المدينة و30 كم/س على خطّي الزرقاء ومادبا، الباص العادي ≈ 16 كم/س، المشي ≈ 4.5 كم/س، مع وقت انتظار معتاد). لا تتضمن الخريطة جداول مواعيد. مواقف الباص السريع وأسماؤها من باص رؤية <bdi>(ammanbus.jo)</bdi>، كانون الأول 2026، وقد تتغيّر.',
+ findStop:'ابحث عن موقف',stopPh:'مثلاً: صويلح، المختار مول، رأس العين',busOn:'إخفاء خطوط باص عمّان',busOff:'إظهار خطوط باص عمّان',reset:'الشبكة كاملة',
+ lang:'English',mapLabel:'خريطة الشبكة',attr:'الخطوط والمواقف: باص رؤية · الطرق: © مساهمو OpenStreetMap',
  line:n=>`خط ${n}`,interchange:'نقطة تبديل · ',serving:'الخطوط التي تمر بهذا الموقف:',startHere:'ابدأ من هنا',goHere:'اذهب إلى هنا',
  loopName:(f,v)=>`${f} — خط دائري عبر ${v}`,arrow:'←',both:'⇄',km:'كم',min:'دقيقة',m:'م',start:'البداية',passes:t=>`يمر بـ ${t}`,terminus:'محطة نهائية',changeTo:'خطوط أخرى تقف هنا (تبديل اختياري):',
  back:'→ كل الخطوط',brtLine:'خط الباص السريع',busLine:'خط باص',loop:'دائري عبر',towards:'باتجاه',
- lineInfo:(k,m,c)=>`${k} من البداية للنهاية · ≈${m} دقيقة (تقديري) · ${c} مواقف على الخريطة`,
+ lineInfo:(k,m,c)=>`${k} من البداية للنهاية · ≈${m} دقيقة (تقديري) · ${c} ${c>10?'موقفاً':'مواقف'}`,
  fewStops:'قليل من مواقف هذا الخط موجود على OpenStreetMap حتى الآن — الباص يتوقف على طول الطريق؛ الأسطر الرمادية «يمر بـ» تبيّن المناطق التي يمر بها.',
  grpBRT:'الباص السريع (الخطوط 98–107)',grpBus:'خطوط باص عمّان',grpBusSub:`${nBus} خطاً · اضغط للعرض`,
  noStop:'لا يوجد موقف بهذا الاسم. جرّب اسم منطقة في مخطط الرحلات.',stopK:l=>'موقف · الخطوط '+l,hubK:'مجمع / محطة رئيسية',areaK:'منطقة',
  noMatch:'لا نتائج — استخدم الخريطة لاختيار المكان',hintPick:w=>`المس الخريطة لتحديد ${w==='from'?'نقطة البداية':'وجهتك'}`,near:t=>'قرب '+t,thisArea:'هذه المنطقة',
  lineNear:t=>`نقطة على الخط قرب ${t} (لا يوجد موقف محدد)`,cleared:'تم المسح. اختر نقطة البداية والوجهة.',walk:'🚶 مشياً',onFoot:k=>`حوالي ${k} مشياً`,
- none:m=>`لا يوجد خط يمر ضمن ${m} م من النقطتين بتبديل واحد على الأكثر. جرّب نقطة أقرب إلى شارع رئيسي، أو تصفّح قائمة الخطوط.`,
+ none:m=>`لا يوجد خط يقف ضمن ${m} م من النقطتين بتبديل واحد على الأكثر. جرّب نقطة أقرب إلى شارع رئيسي، أو تصفّح قائمة الخطوط.`,
  ways:n=>n===1?'خيار واحد للوصول':n===2?'خياران للوصول':`${n} خيارات للوصول`,walkTo:(m,t)=>`امشِ ${m} م إلى <b>${t}</b>`,changeWalk:(m,t)=>`تبديل: امشِ ${m} م إلى <b>${t}</b>`,
  ride:(b,t,mn,k,ns)=>`اركب ${b} باتجاه <b>${t}</b> · ≈${mn} دقيقة، ${k}${ns?`، ${ns} مواقف على الطريق`:''}`,getOff:t=>`انزل عند <b>${t}</b>`,
- walkDest:m=>`امشِ ${m} م إلى وجهتك`,oneChange:'تبديل واحد',direct:'مباشر',install:'ثبّت التطبيق',iosHow:'في Safari اضغط زر المشاركة (المربع مع السهم)، ثم اختر <b>إضافة إلى الشاشة الرئيسية</b>. ستفتح الخريطة بعدها كتطبيق بملء الشاشة وتعمل بدون إنترنت.',andHow:'افتح قائمة المتصفح (⋮) واختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.',locate:'اعرض موقعي',byStop:'كل المواقف',byLine:'المواقف حسب الخط',prevStop:'الموقف السابق',nextStop:'الموقف التالي',stopOf:(a,b)=>`الموقف ${a} من ${b}`,nStops:n=>`${n} مواقف`,satellite:'قمر صناعي',mapView:'خريطة',satAttr:'الصور © Esri, Maxar, Earthstar Geographics',satFramed:'لا يمكن تحميل صور القمر الصناعي داخل عارض Claude. افتح الخريطة على رابطها الخاص لرؤيتها.',satErr:'تعذّر تحميل صور القمر الصناعي. تحقق من اتصالك بالإنترنت.',circleK:'دوار / ميدان',streetK:'شارع',places:'معالم',here:'أنت هنا',hereNear:t=>`قرب ${t}`,startHereMe:'ابدأ الرحلة من هنا',locErr:'تعذّر تحديد موقعك.',locFramed:'الموقع محجوب هنا لأن الخريطة مفتوحة داخل عارض صفحات Claude، وهو لا يسمح بالموقع أبداً (ولا يطلب الإذن حتى). المس الخريطة في المكان الذي أنت فيه بدلاً من ذلك، أو افتح الخريطة على رابطها الخاص لاستخدام GPS.',
+ walkDest:m=>`امشِ ${m} م إلى وجهتك`,oneChange:'تبديل واحد',direct:'مباشر',install:'ثبّت التطبيق',iosHow:'في Safari اضغط زر المشاركة (المربع مع السهم)، ثم اختر <b>إضافة إلى الشاشة الرئيسية</b>. ستفتح الخريطة بعدها كتطبيق بملء الشاشة وتعمل بدون إنترنت.',andHow:'افتح قائمة المتصفح (⋮) واختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.',locate:'اعرض موقعي',byStop:'كل المواقف',byLine:'المواقف حسب الخط',prevStop:'الموقف السابق',nextStop:'الموقف التالي',stopOf:(a,b)=>`الموقف ${a} من ${b}`,nStops:n=>`${n} ${n>10?'موقفاً':'مواقف'}`,satellite:'قمر صناعي',mapView:'خريطة',satAttr:'الصور © Esri, Maxar, Earthstar Geographics',satFramed:'لا يمكن تحميل صور القمر الصناعي داخل عارض Claude. افتح الخريطة على رابطها الخاص لرؤيتها.',satErr:'تعذّر تحميل صور القمر الصناعي. تحقق من اتصالك بالإنترنت.',circleK:'دوار / ميدان',streetK:'شارع',places:'معالم',here:'أنت هنا',hereNear:t=>`قرب ${t}`,startHereMe:'ابدأ الرحلة من هنا',locErr:'تعذّر تحديد موقعك.',locFramed:'الموقع محجوب هنا لأن الخريطة مفتوحة داخل عارض صفحات Claude، وهو لا يسمح بالموقع أبداً (ولا يطلب الإذن حتى). المس الخريطة في المكان الذي أنت فيه بدلاً من ذلك، أو افتح الخريطة على رابطها الخاص لاستخدام GPS.',
  locDenied:'لم يُسمح لهذه الخريطة باستخدام موقعك بعد.',turnOn:'شغّل الموقع',ifNothing:'لم يظهر أي طلب؟ هاتفك يمنعه. شغّله بهذه الطريقة ثم ارجع واضغط «شغّل الموقع»:',
  howIOS:['افتح <b>الإعدادات</b> ← <b>الخصوصية والأمن</b> ← <b>خدمات الموقع</b> وتأكد أنها <b>مفعّلة</b>.','في نفس الصفحة انزل إلى <b>مواقع Safari</b> ← اختر <b>أثناء استخدام التطبيق</b>، وفعّل <b>الموقع الدقيق</b>.','ارجع إلى <b>الإعدادات</b> ← <b>التطبيقات</b> ← <b>Safari</b>، انزل لآخر الصفحة (إعدادات مواقع الويب) ← <b>الموقع</b> ← اختر <b>اسأل</b> أو <b>سماح</b>.'],
- howIOSapp:'ما زال محجوباً عند فتح الخريطة من أيقونة الشاشة الرئيسية؟ هذه مشكلة معروفة في آيفون. افتح رابط الخريطة في Safari، واضغط ◎ واختر «سماح»، ثم احذف الأيقونة وأضفها مرة أخرى من Safari.',
+ pdf:'اطبع الخريطة (PDF)',pdfSub:'ورقة A3 تُطوى بحجم الجيب · 8.6 ميغابايت',howIOSapp:'ما زال محجوباً عند فتح الخريطة من أيقونة الشاشة الرئيسية؟ هذه مشكلة معروفة في آيفون. افتح رابط الخريطة في Safari، واضغط ◎ واختر «سماح»، ثم احذف الأيقونة وأضفها مرة أخرى من Safari.',
  howAnd:['اسحب من أعلى الشاشة وتأكد أن <b>الموقع</b> مفعّل.','في Chrome اضغط الأيقونة بجانب عنوان الموقع ← <b>الأذونات</b> ← <b>الموقع</b> ← <b>سماح</b>.','إذا كان التطبيق مثبّتاً: اضغط مطولاً على أيقونته ← <b>معلومات التطبيق</b> ← <b>الأذونات</b> ← <b>الموقع</b> ← <b>سماح</b>.'],
  howDesk:['اضغط الأيقونة يسار شريط العنوان ← <b>الموقع</b> ← <b>سماح</b> ثم أعد تحميل الصفحة.'],
  locNoFix:'لم يتمكن هاتفك من تحديد موقعك عبر GPS الآن.',tapMe:'حدّد مكاني على الخريطة',close:'إغلاق',hintMe:'المس الخريطة في المكان الذي أنت فيه',locOut:'يبدو أنك خارج المنطقة التي تغطيها هذه الخريطة.',myLoc:'موقعي',sheet:'اسحب لتغيير حجم اللوحة'}};
@@ -292,7 +296,7 @@ document.title=AR?'خريطة باصات عمّان':'Amman Bus Map';
 document.querySelectorAll('[data-t]').forEach(el=>el.innerHTML=T[el.dataset.t]);
 $('#from').placeholder=$('#to').placeholder=T.ph;$('#stopq').placeholder=T.stopPh;$('#pickFrom').title=T.pickFromT;$('#pickTo').title=T.pickToT;
 $('#map').setAttribute('aria-label',T.mapLabel);$('#showAll').textContent=T.reset;
-$('#lang').textContent=T.lang;$('#lang').lang=AR?'en':'ar';
+$('#pdf').href=`print/amman-brt-map-${LANG}.pdf`;$('#lang').textContent=T.lang;$('#lang').lang=AR?'en':'ar';
 $('#lang').onclick=()=>{const n=AR?'en':'ar';try{localStorage.setItem('amman-lang',n)}catch(e){}location.hash=n;location.reload()};
 // place names in the current language
 const nm=str=>{if(!str)return '';return AR?(D.arn[str]||String(str).split(' · ').pop()):String(str).split(' · ')[0]};
@@ -551,12 +555,14 @@ function showLineStop(r,k){const N=r.stops.length;if(!N)return;k=Math.max(0,Math
  document.querySelectorAll(`.strip [data-k="${k}"][data-rn="${R.indexOf(r)}"]`).forEach(b=>{const li=b.closest('li');li.classList.add('cur');if(!mob()&&li.offsetParent)li.scrollIntoView({block:'nearest',behavior:'smooth'})})}
 function openLine(n,dir){tab('lines');const rs=R.filter(r=>r.num===n).sort((a,b)=>a.dir-b.dir);const r=rs.find(x=>x.dir===dir)||rs[0];
  hiLine(r);
- const items=[{pos:0,k:'end',t:r.from},...r.stops.map(([p,si],j)=>({pos:p,k:'st',s:S[si],j})),...r.via.filter(([p])=>p>300&&p<r.len-300).map(([p,n])=>({pos:p,k:'via',t:n})),{pos:r.len,k:'end',t:r.loop?r.from:r.to}].sort((a,b)=>a.pos-b.pos);
+ // a terminal that is also a stop is listed once, as the stop
+ const s0=r.stops.length&&r.stops[0][0]<700,s1=r.stops.length&&r.len-r.stops[r.stops.length-1][0]<700,last=r.stops.length-1;
+ const items=[...(s0?[]:[{pos:0,k:'end',t:r.from}]),...r.stops.map(([p,si],j)=>({pos:s0&&!j?0:p,k:'st',s:S[si],j,e:s0&&!j||s1&&j===last})),...r.via.filter(([p])=>p>300&&p<r.len-300).map(([p,n])=>({pos:p,k:'via',t:n})),...(s1?[]:[{pos:r.len,k:'end',t:r.loop?r.from:r.to}])].sort((a,b)=>a.pos-b.pos);
  const li=items.map(it=>{const tm=`<span class="tm">${it.pos?`${fmtKm(it.pos)} · ≈${mins(it.pos/r.speed)} ${T.min}`:T.start}</span>`;
   if(it.k==='via')return `<li class="via">${esc(T.passes(nm(it.t)))}</li>`;
   if(it.k==='end')return `<li class="st x">${tm}<b>${esc(AR?nm(it.t):it.t)}</b><br><small style="color:var(--mute)">${T.terminus}</small></li>`;
   const others=it.s.routes.filter(x=>x!==n);
-  return `<li class="st${others.length?' x':''}">${tm}<button class="nm" data-rn="${R.indexOf(r)}" data-k="${it.j}">${esc(it.s.label)}</button>${others.length?`<div class="bs"><span class="ct">${T.changeTo}</span> ${others.map(x=>badge(x,'button')).join('')}</div>`:''}</li>`}).join('');
+  return `<li class="st${others.length||it.e?' x':''}">${tm}<button class="nm" data-rn="${R.indexOf(r)}" data-k="${it.j}">${it.e?`<b>${esc(it.s.label)}</b>`:esc(it.s.label)}</button>${it.e?`<br><small style="color:var(--mute)">${T.terminus}</small>`:''}${others.length?`<div class="bs"><span class="ct">${T.changeTo}</span> ${others.map(x=>badge(x,'button')).join('')}</div>`:''}</li>`}).join('');
  $('#lineDetail').innerHTML=`<div class="detail"><div class="lhead"><button class="btn" id="back">${T.back}</button><div class="lsw" role="toolbar" aria-label="${T.tLines}">${[...nums].sort((a,b)=>isBRT(b)-isBRT(a)||a-b).filter(x=>!BRT_ONLY||isBRT(x)).map(x=>badge(x,'button').replace('class="badge','class="badge'+(x===n?' cur':''))).join('')}</div></div>
   <h2>${badge(n)} ${r.brt?T.brtLine:T.busLine} ${n}</h2>
   <div class="dirs">${rs.map(x=>`<button class="btn${x.dir===r.dir?' primary':''}" data-dir="${x.dir}">${x.loop?T.loop:T.towards} ${esc(nm(x.loop?x.loop:x.to))}</button>`).join('')}</div>
@@ -642,7 +648,7 @@ $('#stopList').onclick=e=>{const k=e.target.closest('[data-k]');if(k){showLineSt
 // ---------- trip planner ----------
 const P={from:null,to:null},pins={};
 const streetSeen=new Set();
-const places=[...SV.map(s=>indexEntry({n:s.label,ll:[s.lat,s.lng],k:T.stopK(s.routes.join(', ')),h:.3},[s.en,s.ar,s.arn],'STOP')),
+const places=[...SV.map(s=>indexEntry({n:s.label,ll:[s.lat,s.lng],k:T.stopK(s.routes.join(', ')),h:s.routes.some(isBRT)?1:.3},[s.en,s.ar,s.arn],'STOP')),
  ...D.labels.map(l=>indexEntry({n:nm(l.n),ll:[l.lat,l.lng],k:l.t==='hub'?T.hubK:T.areaK,h:l.t==='hub'?1.5:l.t==='city'||l.t==='town'||l.t==='suburb'?.7:.5},[l.n,D.arn[l.n]],l.t==='hub'?'TERM':null)),
  ...D.circles.map(c=>indexEntry({n:AR?c.ar:c.en,ll:[c.lat,c.lng],k:T.circleK,h:c.n?1.2:.8},[c.ar,c.en],'CIRCLE')),
  ...PO.map(p=>indexEntry({n:p.t,ll:p.ll,k:PC[p.c][AR?3:2],h:p.m?.6:.1},[p.ar,p.en],CATSYN[p.c])),
@@ -666,11 +672,14 @@ $('#swap').onclick=()=>{const a=P.from,b=P.to;if(a)setPoint('to',a.ll,a.name);el
 $('#clear').onclick=()=>{P.from=P.to=null;$('#from').value=$('#to').value='';Object.values(pins).forEach(p=>map.removeLayer(p));tripL.clearLayers();$('#results').innerHTML=`<p class="empty">${T.cleared}</p>`};
 
 const G=new Map(),cell=250,key=(x,y)=>Math.floor(x/cell)+','+Math.floor(y/cell);
-const samples=R.map((r,ri)=>{const out=[];for(let p=0;p<=r.len;p+=80){const ll=pointAt(r,p),x=ll[1]*KX,y=ll[0]*KY;out.push({p,x,y});const k=key(x,y);if(!G.has(k))G.set(k,[]);G.get(k).push([ri,p,x,y])}return out});
-const WALK=75,MAXW=900;
-function plan(){tripL.clearLayers();if(!P.from||!P.to)return;
+// every BRT stop is known, so BRT trips start, change and end at real stops only; bus lines can still be boarded along the way
+const nearStop=(r,p)=>r.stops.reduce((b,[pos,si])=>{const s=S[si],d=Math.hypot((s.lng-p[1])*KX,(s.lat-p[0])*KY);return d<b.d?{d,pos,pt:[s.lat,s.lng]}:b},{d:1e18,pos:0,pt:null});
+const access=(r,p)=>r.brt?nearStop(r,p):nearestOn(r,p);
+const samples=R.map((r,ri)=>{const out=[];const at=r.brt?r.stops.map(([p,si])=>[p,[S[si].lat,S[si].lng]]):Array.from({length:Math.floor(r.len/80)+1},(_,i)=>[i*80,pointAt(r,i*80)]);for(const [p,ll] of at){const x=ll[1]*KX,y=ll[0]*KY;out.push({p,x,y});const k=key(x,y);if(!G.has(k))G.set(k,[]);G.get(k).push([ri,p,x,y])}return out});
+const WALK=75;let MAXW=1200;
+function plan(w=1200){MAXW=w;tripL.clearLayers();if(!P.from||!P.to)return;
  const o=P.from.ll,d=P.to.ll,direct=Math.hypot((o[1]-d[1])*KX,(o[0]-d[0])*KY);
- const NO=R.map(r=>nearestOn(r,o)),ND=R.map(r=>nearestOn(r,d));const opts=[];
+ const NO=R.map(r=>access(r,o)),ND=R.map(r=>access(r,d));const opts=[];
  R.forEach((r,i)=>{const a=NO[i],b=ND[i];if(a.d<MAXW&&b.d<MAXW&&b.pos-a.pos>150){const wait=r.brt?5:10;
   opts.push({t:a.d/WALK+wait+(b.pos-a.pos)/r.speed+b.d/WALK,legs:[{r,from:a,to:b}],walk:a.d+b.d})}});
  const A=R.map((r,i)=>i).filter(i=>NO[i].d<MAXW),B=new Set(R.map((r,i)=>i).filter(i=>ND[i].d<MAXW));
@@ -689,6 +698,7 @@ function plan(){tripL.clearLayers();if(!P.from||!P.to)return;
  opts.sort((x,y)=>x.t-y.t);
  const seen=new Set(),top=[];for(const op of opts){const k=op.legs.map(l=>l.r.num).join('>');if(seen.has(k))continue;seen.add(k);top.push(op);if(top.length>=5)break}
  const walkOnly=direct<2000?`<div class="opt" data-w="1"><div class="hd"><span>${T.walk}</span><b>≈${mins(direct*1.3/WALK)} ${T.min}</b></div><div style="font-size:13px;color:var(--mute)">${T.onFoot(fmtKm(direct*1.3))}</div></div>`:'';
+ if(!top.length&&w<2500)return plan(2500); // sparse stretches (Madaba, Zarqa): allow a longer walk
  if(!top.length){$('#results').innerHTML=walkOnly+`<p class="empty">${T.none(MAXW)}</p>`;return}
  $('#results').innerHTML=`<div class="grp">${T.ways(top.length)}</div>`+top.map((op,k)=>{
   const legs=[];op.legs.forEach((l,j)=>{const f=nameAt(l.r,l.from.pos),t=nameAt(l.r,l.to.pos),ns=l.r.stops.filter(([p])=>p>l.from.pos+20&&p<l.to.pos-20).length;
